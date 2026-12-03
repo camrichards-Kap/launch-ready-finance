@@ -229,6 +229,56 @@ test("privacy: no storage, cookies or network after a full run-through", async (
   expect(errors).toEqual([]);
 });
 
+test.describe("ship-check hardening", () => {
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+
+  test("jsPDF is pinned by integrity hash: a tampered CDN file never runs", async ({ page }) => {
+    await page.route(CDN, r => r.fulfill({ body: "window.__pwned=true;", contentType: "application/javascript", headers: { "access-control-allow-origin": "*" } }));
+    await open(page);
+    await setPay(page, [["les", "4000"]]);
+    await go(page, "summary");
+    await page.click("#btnPdf");
+    await expect(page.locator("#saveMsg")).toContainText("couldn't load");
+    const s = await page.evaluate(() => ({ pwned: window.__pwned || false, tags: [...document.scripts].filter(x => x.src.includes("jspdf")).map(x => [x.integrity, x.crossOrigin]) }));
+    expect(s.pwned).toBe(false);
+    expect(s.tags).toEqual([["sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==", "anonymous"]]);
+  });
+
+  test("double-clicking a download saves one file; a later click saves again", async ({ browser }) => {
+    const ctx = await browser.newContext({ acceptDownloads: true });
+    const page = await ctx.newPage();
+    await open(page);
+    await setPay(page, [["les", "4000"]]);
+    await go(page, "summary");
+    const dls = []; page.on("download", d => dls.push(d.suggestedFilename()));
+    await page.dblclick("#btnHtml");
+    await page.click("#btnHtml");
+    await page.waitForTimeout(600);
+    expect(dls).toHaveLength(1);
+    await page.waitForTimeout(800); // lock releases 1 s after the save
+    await page.click("#btnHtml");
+    await expect.poll(() => dls.length).toBe(2);
+    await ctx.close();
+  });
+
+  test("download filenames use the user's local date, not UTC", async ({ browser }) => {
+    const ctx = await browser.newContext({ timezoneId: "America/Denver" });
+    const page = await ctx.newPage();
+    await page.clock.setFixedTime(new Date("2026-12-02T19:30:00-07:00")); // 02:30 on 3 Dec in UTC
+    await page.goto(URL_);
+    expect(await page.evaluate("today()")).toBe("2026-12-02");
+    await ctx.close();
+  });
+
+  test("a nonsense TSP return rate never shows NaN or breaks the chart", async ({ page }) => {
+    const { errors } = await open(page);
+    await go(page, "wealth");
+    await page.evaluate(() => { const e = document.getElementById("t-ret"); e.value = "-5000"; e.dispatchEvent(new Event("input", { bubbles: true })); });
+    for (const id of ["wealth", "summary"]) { await go(page, id); await expect(page.locator(`[data-page="${id}"]`)).not.toContainText("NaN"); }
+    expect(errors).toEqual([]);
+  });
+});
+
 for (const width of [390, 1366]) {
   test(`no horizontal overflow at ${width}px on any page`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

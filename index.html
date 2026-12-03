@@ -2181,7 +2181,7 @@ function tspModel(pctC,years,ret,delay,bal0){
 }
 function calcTsp(){
   const g=plan.p.grade;$("#t-promo-wrap").hidden=!(g==="O-1"||g==="O-2");$("#t-who").textContent=`${g}, ${yosLabel(plan.p.yos)} (from your income)`;
-  const pc=Math.min(100,Math.max(0,n(plan.p.tsp))),Y=Math.max(1,Math.min(40,Math.round(n(plan.t.years)||20))),ret=n(plan.t.ret),dl=Math.min(n(plan.t.delay),Y),b0=n(plan.t.bal);
+  const pc=Math.min(100,Math.max(0,n(plan.p.tsp))),Y=Math.max(1,Math.min(40,Math.round(n(plan.t.years)||20))),ret=Math.min(12,Math.max(0,n(plan.t.ret))),dl=Math.min(n(plan.t.delay),Y),b0=n(plan.t.bal);
   const a=tspModel(pc,Y,ret,0,b0),b=tspModel(pc,Y,ret,dl,b0);
   $("#t-k").textContent=`Projected balance in ${Y} years`;$("#t-v").textContent=fmt(a.bal);
   $("#t-s").textContent=`In today's dollars at ${ret}% after inflation. Waiting ${dl} years to start: ${fmt(b.bal)}.`;
@@ -2358,7 +2358,7 @@ function summaryHtmlFile(){
 function pdfSafe(s){return String(s).replace(/−/g,"-").replace(/→/g,"->").replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/≥/g,">=").replace(/…/g,"...").replace(/–/g,"-").replace(/·/g,"-")}
 function loadJsPdf(){
   if(window.jspdf)return Promise.resolve(window.jspdf.jsPDF);
-  return new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=()=>window.jspdf?res(window.jspdf.jsPDF):rej(new Error("load"));s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)});
+  return new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==";s.crossOrigin="anonymous";s.referrerPolicy="no-referrer";s.onload=()=>window.jspdf?res(window.jspdf.jsPDF):rej(new Error("load"));s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)});
 }
 async function buildPdf(){
   const jsPDF=await loadJsPdf();const S=buildSummary();const d=new jsPDF({unit:"pt",format:"letter"});
@@ -2398,15 +2398,20 @@ let DL=null;
 function updateSaveButtons(){const ok=anyTouched();$("#btnPdf").disabled=$("#btnHtml").disabled=$("#btnPrint").disabled=$("#btnCopy").disabled=!ok}
 function setEnv(downloads){DL=downloads;$("#btnPdf").hidden=$("#btnHtml").hidden=!DL;$("#btnPrint").hidden=!!DL}
 function msg(t){$("#saveMsg").textContent=t}
-function today(){return new Date().toISOString().slice(0,10)}
+function today(){const d=new Date(),p=x=>String(x).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`} // the user's local date, not UTC
+let SAVING=false; // one save at a time, held 1 s after finishing, so a double-click or double-tap saves one file
 async function savePdf(){
+  if(SAVING)return;SAVING=true;
   msg("Building your PDF in this browser…");
   try{const d=await buildPdf();await DL.save({filename:`financial-plan-summary-${today()}.pdf`,data:d.output("arraybuffer")});msg("Saved. Your plan still exists only in this tab.")}
   catch(e){if(e&&e.code==="declined")msg("Download canceled.");else if(e&&e.message==="load")msg("The PDF library couldn't load. Use “Download printable page” and print it to PDF instead.");else msg("The download didn't complete. Try “Download printable page” or “Copy as text”.")}
+  finally{setTimeout(()=>{SAVING=false},1000)}
 }
 async function saveHtml(){
+  if(SAVING)return;SAVING=true;
   try{await DL.save({filename:`financial-plan-summary-${today()}.html`,data:summaryHtmlFile()});msg("Saved. Open the file and print it, or choose Save as PDF.")}
   catch(e){msg(e&&e.code==="declined"?"Download canceled.":"The download didn't complete. Try “Copy as text”.")}
+  finally{setTimeout(()=>{SAVING=false},1000)}
 }
 function copyText(){
   const t=summaryText();
