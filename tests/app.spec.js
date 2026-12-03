@@ -1,0 +1,252 @@
+// Behavior tests for index.html. Expected figures come from docs/audit-log.md and the
+// 2026 tables (DFAS pay table, IRS Rev. Proc. 2025-32 brackets/standard deduction).
+const { test, expect } = require("@playwright/test");
+const fs = require("fs");
+const path = require("path");
+const { pathToFileURL } = require("url");
+
+const FILE = path.join(__dirname, "..", "index.html");
+const URL_ = pathToFileURL(FILE).href;
+const PAGES = ["home", "setup", "pay", "budget", "housing", "move", "wealth", "outlook", "summary", "briefing", "help"];
+
+/* Open the page with privacy instrumentation: every storage write, cookie, IndexedDB/Cache
+   open and off-machine request is recorded; console errors and page errors are collected. */
+async function open(page, hash = "") {
+  const errors = [], offsite = [];
+  page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("pageerror", e => errors.push(String(e)));
+  page.on("request", r => { if (!/^(file|data|blob):/.test(r.url())) offsite.push(r.url()); });
+  await page.addInitScript(() => {
+    const log = window.__storage = [];
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) { log.push(`Storage.setItem(${k})`); return set.call(this, k, v); };
+    const ck = Object.getOwnPropertyDescriptor(Document.prototype, "cookie");
+    Object.defineProperty(Document.prototype, "cookie", {
+      configurable: true, get() { return ck.get.call(this); },
+      set(v) { log.push(`cookie=${v}`); ck.set.call(this, v); },
+    });
+    const idb = indexedDB.open.bind(indexedDB);
+    indexedDB.open = (...a) => { log.push(`indexedDB.open(${a[0]})`); return idb(...a); };
+    if (window.caches) { const co = caches.open.bind(caches); caches.open = (...a) => { log.push(`caches.open(${a[0]})`); return co(...a); }; }
+  });
+  await page.goto(URL_ + (hash ? "#" + hash : ""));
+  await expect(page.locator("#pay-take")).not.toHaveText("—");
+  return { errors, offsite };
+}
+
+const go = (page, id) => page.evaluate(h => { location.hash = h; }, id);
+
+/* Set pay fields through the real controls, in the order given (grade before yos). */
+async function setPay(page, fields) {
+  await go(page, "pay");
+  await page.locator("details.more", { has: page.locator("#p-filing") }).evaluate(d => { d.open = true; });
+  for (const [k, v] of fields) {
+    if (k === "deps") { await page.click(`label:has(> input[name="p-deps"][value="${v}"])`); continue; }
+    const el = page.locator(`#p-${k}`);
+    if (await el.evaluate(e => e.tagName === "SELECT")) await el.selectOption(String(v));
+    else await el.fill(String(v));
+  }
+}
+const pay = page => page.evaluate("LAST.pay");
+/* Amount cell of the pay-ledger row whose label starts with `label`. */
+const cell = (page, label) => page.locator("#pay-ledger tr")
+  .filter({ has: page.locator("td:first-child", { hasText: new RegExp("^" + label) }) }).locator("td").last();
+
+test.describe("build", () => {
+  test("init() is the last statement of the script", () => {
+    const html = fs.readFileSync(FILE, "utf8");
+    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+    expect(scripts.length).toBe(1);
+    expect(scripts[0][1].trim().endsWith("init();")).toBe(true);
+  });
+  test("[hidden] rule is present and the zoom overlay does not block clicks", async ({ page }) => {
+    const html = fs.readFileSync(FILE, "utf8");
+    expect(html).toContain("[hidden]{display:none!important}");
+    await open(page);
+    const hit = await page.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest("#zoom"));
+    expect(hit).toBeNull();
+    await expect(page.locator("#zoom")).toBeHidden();
+  });
+});
+
+test("smoke: every page routes with a visible heading and no console errors", async ({ page }) => {
+  const { errors } = await open(page);
+  for (const id of PAGES) {
+    await go(page, id);
+    await expect(page.locator(`[data-page="${id}"]`)).toBeVisible();
+    await expect(page.locator(`[data-page="${id}"] h1`)).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
+test.describe("pay engine", () => {
+  test("O-1 under 2 years: basic pay 4,150.20", async ({ page }) => {
+    await open(page);
+    await setPay(page, [["grade", "O-1"], ["yos", "0"]]);
+    expect((await pay(page)).base).toBe(4150.2);
+    await expect(cell(page, "Basic pay")).toHaveText("$4,150.20");
+  });
+
+  test("O-1 single: federal tax 316.36/month", async ({ page }) => {
+    await open(page);
+    await setPay(page, [["grade", "O-1"], ["yos", "0"], ["filing", "single"], ["kids", "0"], ["tsptype", "roth"], ["tsp", "5"]]);
+    expect((await pay(page)).fed).toBeCloseTo(316.36, 2);
+    await expect(cell(page, "Federal income tax")).toHaveText("−$316.36");
+  });
+
+  test("traditional TSP lowers taxable pay and federal tax; Roth does not", async ({ page }) => {
+    await open(page);
+    await setPay(page, [["grade", "O-1"], ["yos", "0"], ["filing", "single"], ["tsp", "5"], ["tsptype", "roth"]]);
+    const roth = await pay(page);
+    await setPay(page, [["tsptype", "trad"]]);
+    const trad = await pay(page);
+    expect(roth.annualTaxable).toBeCloseTo(4150.2 * 12, 2);
+    expect(trad.annualTaxable).toBeCloseTo(4150.2 * 12 - trad.tsp * 12, 2);
+    expect(trad.tsp).toBeCloseTo(4150.2 * 0.05, 2);
+    expect(trad.fed).toBeLessThan(roth.fed);
+    expect(trad.fed).toBeCloseTo(291.46, 2); // (47,312.28 - 16,100) taxable: 1,240 + 12% of the rest, / 12
+    expect(trad.take).toBeGreaterThan(roth.take);
+  });
+
+  test("child tax credit zeroes federal tax for E-3, head of household, 3 children", async ({ page }) => {
+    await open(page);
+    await setPay(page, [["grade", "E-3"], ["yos", "0"], ["deps", "1"], ["filing", "hoh"], ["kids", "3"]]);
+    const p = await pay(page);
+    expect(p.base).toBe(2836.8);
+    expect(p.fedGross).toBeGreaterThan(0);
+    expect(p.fed).toBe(0);
+    await expect(cell(page, "Federal income tax")).toHaveText(/^−?\$0\.00$/);
+    await expect(page.locator("#pay-flags")).toContainText("child tax credit");
+  });
+});
+
+test.describe("state picker", () => {
+  test("Texas: 0%", async ({ page }) => {
+    await open(page);
+    await setPay(page, [["stateCode", "TX"]]);
+    await expect(page.locator("#p-state")).toHaveValue("0");
+    await expect(page.locator("#p-statehint")).toContainText("No state income tax");
+    expect((await pay(page)).state).toBe(0);
+  });
+  test("Georgia: about 4.4%", async ({ page }) => {
+    await open(page);
+    await setPay(page, [["grade", "O-1"], ["yos", "0"], ["stateCode", "GA"]]);
+    await expect(page.locator("#p-state")).toHaveValue("4.4");
+    await expect(page.locator("#p-statehint")).toContainText("About 4.4%");
+    expect((await pay(page)).state).toBeCloseTo(4150.2 * 0.044, 2);
+  });
+  test("California resident stationed in Colorado: 0%", async ({ page }) => {
+    await open(page);
+    await setPay(page, [["mha", "CO046"], ["stateCode", "CA"]]);
+    await expect(page.locator("#p-state")).toHaveValue("0");
+    await expect(page.locator("#p-statehint")).toContainText("Your duty station is in CO");
+    expect((await pay(page)).state).toBe(0);
+  });
+});
+
+test("household table and summary", async ({ page }) => {
+  const { errors } = await open(page);
+  await setPay(page, [["grade", "O-1"], ["yos", "0"], ["filing", "single"]]);
+  await expect(page.locator("#hh-sum")).toBeHidden();
+  await page.click("#inc-add");
+  await page.selectOption('[data-inc="0.cat"]', "spouseCiv");
+  await page.fill('[data-inc="0.amt"]', "3000");
+  await page.selectOption('[data-inc="0.basis"]', "gross");
+
+  const t = page.locator("#hh-table");
+  await expect(t.locator("tbody tr")).toHaveCount(3); // you, spouse, total
+  await expect(t.locator("tr.total")).toContainText("Household total");
+  await expect(page.locator("#hh-sum")).toBeVisible();
+  await expect(page.locator("#hh-flags")).toContainText("filing status is single"); // spouse income but not MFJ
+  const hh = await page.evaluate("LAST.hh");
+  expect(hh.rows).toHaveLength(1);
+  expect(hh.rows[0].gross).toBe(3000);
+  expect(hh.rows[0].fed).toBeGreaterThan(0); // spouse wages add federal tax on the combined return
+  expect(hh.hhTake).toBeCloseTo(hh.primTake + hh.rows[0].take, 6);
+  const fmt = v => "$" + Math.round(v).toLocaleString("en-US");
+  await expect(page.locator("#hh-sum .v")).toHaveText(fmt(hh.hhTake));
+
+  await go(page, "summary");
+  const doc = page.locator("#doc");
+  await expect(doc).not.toBeEmpty();
+  await expect(doc).toContainText(fmt(hh.hhTake));
+  // Nothing in the printable summary is clickable.
+  expect(await doc.locator("a, button, input, select, textarea, summary, [onclick], [tabindex], [contenteditable]").count()).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test("checklists are read-only collapsed lists", async ({ page }) => {
+  await open(page);
+  const lists = page.locator("details.checklist");
+  expect(await lists.count()).toBe(5);
+  for (const d of await lists.all()) {
+    expect(await d.evaluate(e => e.open)).toBe(false);
+    expect(await d.locator("input, button, select, textarea, a").count()).toBe(0);
+    expect(await d.locator("li").count()).toBeGreaterThan(0);
+  }
+});
+
+test("every Find a tool entry lands on a visible element", async ({ page }) => {
+  const { errors } = await open(page);
+  const n = await page.evaluate("FINDER.length");
+  expect(n).toBeGreaterThan(15);
+  // Known product bug, reported, not yet fixed: this entry targets #rb-v inside the collapsed
+  // "Is buying worth it over your stay?" <details> without open:true, so it lands on nothing.
+  // When the entry is fixed this test fails until the line below is removed.
+  const KNOWN = ["#rb-v"];
+  const missed = [];
+  for (let i = 0; i < n; i++) {
+    await go(page, "help");
+    await page.fill("#finder-q", "");
+    const item = await page.evaluate(i => FINDER[i], i);
+    await page.click(`#finder-list [data-find="${i}"]`);
+    await expect(page.locator(`[data-page="${item.page}"]`), item.q).toBeVisible();
+    await page.waitForTimeout(120); // finderGo opens details and scrolls after 60 ms
+    if (!(await page.locator(item.at).first().isVisible())) missed.push(item.at);
+  }
+  expect(missed).toEqual(KNOWN);
+  expect(errors).toEqual([]);
+});
+
+test("privacy: no storage, cookies or network after a full run-through", async ({ page }) => {
+  const { errors, offsite } = await open(page);
+  await setPay(page, [["grade", "E-4"], ["yos", "2"], ["deps", "1"], ["filing", "mfj"], ["kids", "1"], ["stateCode", "GA"], ["les", "4200"]]);
+  await page.click("#inc-add"); // still on the pay page
+  await page.fill('[data-inc="0.amt"]', "2500");
+  await go(page, "budget"); await page.click("#b-example");
+  await go(page, "housing");
+  await page.click('label:has(> input[name="q-house"][value="move"])');
+  await page.click("#h-example");
+  for (const id of PAGES) await go(page, id);
+  await go(page, "summary");
+  await page.fill("#sum-name", "Test Member");
+  await expect(page.locator("#doc")).toContainText("Test Member");
+  const s = await page.evaluate(() => ({
+    log: window.__storage, ls: localStorage.length, ss: sessionStorage.length, cookie: document.cookie,
+  }));
+  expect(s).toEqual({ log: [], ls: 0, ss: 0, cookie: "" });
+  expect(offsite).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+for (const width of [390, 1366]) {
+  test(`no horizontal overflow at ${width}px on any page`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const { errors } = await open(page);
+    await setPay(page, [["grade", "O-1"]]);
+    await page.click("#inc-add"); // render the household rows and table too
+    for (const id of PAGES) {
+      await go(page, id);
+      await expect(page.locator(`[data-page="${id}"]`)).toBeVisible();
+      const over = await page.evaluate(() => {
+        const W = document.documentElement.clientWidth;
+        const wide = [...document.querySelectorAll("[data-page]:not([hidden]) *")]
+          .filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > W + 1 && getComputedStyle(e).position !== "fixed" && !e.closest(".tbl, [style*='overflow']"); })
+          .slice(0, 3).map(e => e.tagName + (e.id ? "#" + e.id : "") + "." + e.className);
+        return { scroll: document.documentElement.scrollWidth, W, wide };
+      });
+      expect(over.scroll, `${id}: ${over.wide.join(", ")}`).toBeLessThanOrEqual(over.W);
+    }
+    expect(errors).toEqual([]);
+  });
+}

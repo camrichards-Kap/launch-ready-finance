@@ -1,0 +1,13 @@
+{
+  "name": "launch-ready-finance",
+  "private": true,
+  "description": "Build and tests for the single-file Launch Ready Finance toolkit. Nothing here ships; GitHub Pages serves index.html.",
+  "scripts": {
+    "build": "python build.py",
+    "check": "python build.py --check",
+    "test": "python build.py --check && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}
