@@ -1,0 +1,231 @@
+/* =====================================================================
+   BENEFITS DATA — maintainable block. Verified 2 Nov 2026.
+   st: "o" official issuer page · "s" reputable secondary · "v" needs verification
+   per: m monthly · q quarterly · s semiannual · a annual · y4 every 4 years (annualized ÷4)
+   grp: overlap group across the household (see GROUPS)
+   quant:false → shown as an advantage, never a dollar amount
+   ===================================================================== */
+const BEN_VERIFIED="2 Nov 2026";
+const GROUPS={
+  ge:{label:"Global Entry / TSA PreCheck",mode:"person",note:"One application fee per person every 4–5 years, whichever card pays it."},
+  clear:{label:"CLEAR+ membership",mode:"person",note:"One membership per person; a second card's CLEAR credit only helps if it covers a family member's plan."},
+  walmart:{label:"Walmart+",mode:"person",note:"One membership per person."},
+  uberone:{label:"Uber One",mode:"person",note:"One membership per person."},
+  apple:{label:"Apple TV+ / Music",mode:"person",note:"One subscription each; a second card can't double it."},
+  dashpass:{label:"DashPass",mode:"person",note:"One membership per person."},
+  equinox:{label:"Equinox",mode:"person",note:"One membership per person."},
+  uber:{label:"Uber / Uber Eats",mode:"spend",note:"Several cards' Uber Cash adds up only if your household really spends that much on Uber rides and Eats."},
+  resy:{label:"Resy restaurants",mode:"spend",note:"Credits from several cards stack only up to what you'd spend at Resy restaurants."},
+  dining:{label:"Dining credits",mode:"spend",note:"Each card's dining credit has its own eligible merchants; count only meals you'd buy anyway."},
+  streaming:{label:"Streaming / entertainment",mode:"spend",note:"Only covers subscriptions you keep; two cards can't both pay for one Disney+ plan."},
+  lulu:{label:"lululemon",mode:"spend",note:"Only if you'd shop there."},
+  hotel:{label:"Prepaid hotel credits",mode:"spend",note:"Each requires a separate prepaid stay through that issuer's travel portal, often with a 2-night minimum."},
+  airline:{label:"Airline incidental fees",mode:"spend",note:"Covers bags, seats and similar fees on one airline you select per card; not tickets."},
+  travel:{label:"Travel credits",mode:"spend",note:"Broad travel credits are easy to use; count them fully if you travel at all."},
+  rideshare:{label:"Lyft / rideshare",mode:"spend",note:"Only rides you'd take."},
+  doordash:{label:"DoorDash promos",mode:"spend",note:"Promo credits need qualifying orders; count what you'd order anyway."},
+  lounge:{label:"Airport lounge access",mode:"adv",note:"Several cards may open the same lounges; the advantage doesn't multiply."},
+  status:{label:"Hotel elite status",mode:"adv",note:"Status from two cards in the same program is the same status."}
+};
+const B=(id,name,amt,per,o={})=>Object.assign({id,name,amt,per,quant:true,st:"o",enroll:false,grp:null},o);
+const A=(id,name,o={})=>Object.assign({id,name,quant:false,st:"o",enroll:false,grp:null},o);
+const CARDS=[
+ {id:"plat",issuer:"amex",name:"The Platinum Card (American Express)",fee:895,auFee:195,mil:"mla-scra",src:"https://www.americanexpress.com/us/credit-cards/card/platinum/",
+  notes:"Fee $895 since Sept 2025 (existing cardholders at renewals from Jan 2026). Saks credit ended Jul 2026. From 1 Jan 2027 the hotel credit requires a 2-night minimum at Fine Hotels + Resorts too.",
+  ben:[B("air","Airline incidental fee credit",200,"a",{enroll:true,grp:"airline",note:"Select one airline each year; covers bags, seats and similar fees, not tickets."}),
+   B("hotel","Hotel credit (Fine Hotels + Resorts / The Hotel Collection)",600,"s",{grp:"hotel",note:"$300 Jan–Jun and $300 Jul–Dec on prepaid Amex Travel bookings; THC needs 2 nights."}),
+   B("uber","Uber Cash",200,"m",{grp:"uber",note:"$15 a month, $35 in December, U.S. only; primary cardholder only. Add the card in the Uber app."}),
+   B("uberone","Uber One membership",120,"a",{grp:"uberone"}),
+   B("ent","Digital entertainment credit",300,"m",{enroll:true,grp:"streaming",note:"$25 a month at listed services (Disney+, Hulu, ESPN, Peacock, NYT, WSJ, Paramount+, YouTube)."}),
+   B("walmart","Walmart+ membership",155,"m",{grp:"walmart",note:"$12.95 a month plus tax for one membership."}),
+   B("clear","CLEAR+ credit",219,"a",{grp:"clear"}),
+   B("ge","Global Entry / TSA PreCheck",120,"y4",{grp:"ge"}),
+   B("resy","Resy dining credit",400,"q",{enroll:true,grp:"resy",note:"$100 a quarter at U.S. Resy restaurants."}),
+   B("lulu","lululemon credit",300,"q",{enroll:true,grp:"lulu",note:"$75 a quarter, U.S. stores and online."}),
+   B("oura","Oura Ring credit",200,"a",{enroll:true,note:"Hardware at ouraring.com."}),
+   B("equinox","Equinox credit",300,"a",{enroll:true,grp:"equinox",st:"v",note:"Reported active by third parties; not seen on the issuer page during review."}),
+   A("lounge","Global Lounge Collection",{grp:"lounge",note:"Centurion Lounges, Priority Pass Select (enroll), Escape and Plaza Premium; Delta Sky Club limited to 10 visits a year on same-day Delta flights."}),
+   A("status","Hilton Honors Gold and Marriott Bonvoy Gold",{grp:"status",enroll:true}),
+   A("prot","Travel protections",{note:"Trip delay up to $500, trip cancellation up to $10,000, cell phone up to $800 per claim; terms apply."})]},
+ {id:"schwab",issuer:"amex",name:"Platinum Card for Charles Schwab",fee:895,auFee:195,mil:"mla-scra",src:"https://www.schwab.com/platinum",
+  notes:"Same benefits as the consumer Platinum, plus Schwab-specific extras. Requires an eligible Schwab account.",
+  benFrom:"plat",extra:[A("cash","Invest with Rewards: points to cash at 1.1¢",{st:"s",note:"Deposits Membership Rewards into a Schwab account at 1.1 cents per point (up to 1 million points a year). A reliable floor for your points' value."}),
+   A("apprec","Schwab Appreciation Bonus",{note:"$100–$1,000 a year depending on Schwab holdings ($250k and up). Most people early in a career won't qualify."})]},
+ {id:"gold",issuer:"amex",name:"American Express Gold Card",fee:325,auFee:0,mil:"mla-scra",src:"https://www.americanexpress.com/us/credit-cards/card/gold-card/",
+  notes:"First five additional cards are free. No lounge access.",
+  ben:[B("dining","Dining credit",120,"m",{enroll:true,grp:"dining",note:"$10 a month at Grubhub, Five Guys, The Cheesecake Factory, Buffalo Wild Wings and Wonder."}),
+   B("uber","Uber Cash",120,"m",{grp:"uber",note:"$10 a month, U.S. only."}),
+   B("resy","Resy dining credit",100,"s",{enroll:true,grp:"resy",note:"$50 Jan–Jun and $50 Jul–Dec."}),
+   B("dunkin","Dunkin' credit",84,"m",{enroll:true,grp:"dining",note:"$7 a month at U.S. Dunkin'."}),
+   A("earn","4X points at restaurants and U.S. supermarkets",{note:"Up to $50,000 a year at restaurants and $25,000 at supermarkets; the main reason to hold the card."})]},
+ {id:"aspire",issuer:"amex",name:"Hilton Honors American Express Aspire",fee:550,auFee:0,mil:"mla-scra",src:"https://www.americanexpress.com/us/credit-cards/card/hilton-honors-aspire/",
+  ben:[B("resort","Hilton resort credit",400,"s",{grp:"hotel",note:"$200 Jan–Jun and $200 Jul–Dec at participating Hilton resorts, booked direct."}),
+   B("flight","Flight credit",200,"q",{grp:"travel",note:"$50 a quarter on flights bought direct from any airline or through Amex Travel."}),
+   B("clear","CLEAR+ credit",219,"a",{grp:"clear"}),
+   A("fnr","Free Night Reward each year",{note:"One weekend night at almost any Hilton, plus more after $30,000 and $60,000 of spending. Often the card's most valuable benefit."}),
+   A("status","Hilton Honors Diamond",{grp:"status",note:"Breakfast or food credit, upgrades and lounge access at Hilton brands."})]},
+ {id:"surpass",issuer:"amex",name:"Hilton Honors American Express Surpass",fee:150,auFee:0,mil:"mla-scra",src:"https://www.americanexpress.com/us/credit-cards/card/hilton-honors-surpass/",
+  notes:"$0 the first year, then $150.",
+  ben:[B("hilton","Hilton credit",200,"q",{grp:"hotel",note:"$50 a quarter on direct Hilton purchases."}),
+   A("status","Hilton Honors Gold",{grp:"status"}),A("fn","Free Night Reward after $15,000 spend in a year")]},
+ {id:"brilliant",issuer:"amex",name:"Marriott Bonvoy Brilliant",fee:650,auFee:0,mil:"mla-scra",src:"https://www.americanexpress.com/us/credit-cards/card/marriott-bonvoy-brilliant/",
+  ben:[B("dining","Dining credit",300,"m",{grp:"dining",note:"$25 a month at restaurants worldwide."}),B("ge","Global Entry / TSA PreCheck",120,"y4",{grp:"ge"}),
+   A("fna","Free Night Award each year (up to 85,000 points)"),A("status","Marriott Bonvoy Platinum Elite",{grp:"status"}),A("lounge","Priority Pass Select",{grp:"lounge",enroll:true})]},
+ {id:"deltares",issuer:"amex",name:"Delta SkyMiles Reserve",fee:650,auFee:175,mil:"mla-scra",src:"https://www.delta.com/us/en/skymiles/airline-credit-cards/american-express-personal-cards",
+  ben:[B("stays","Delta Stays credit",200,"a",{grp:"hotel",note:"Prepaid hotels and rentals through Delta Stays."}),B("resy","Resy credit",240,"m",{enroll:true,grp:"resy",note:"$20 a month."}),
+   B("ride","Rideshare credit",120,"m",{enroll:true,grp:"rideshare"}),B("ge","Global Entry / TSA PreCheck",120,"y4",{grp:"ge"}),
+   A("comp","Companion certificate each year",{note:"Round-trip domestic (and some Caribbean/Central America) ticket for a companion; you pay taxes and fees."}),
+   A("lounge","Delta Sky Club: 15 visits a year, Centurion with a Delta ticket",{grp:"lounge",note:"Visits also apply to each additional-card member."})]},
+ {id:"bcp",issuer:"amex",name:"Blue Cash Preferred",fee:95,auFee:0,mil:"mla-scra",src:"https://www.americanexpress.com/us/credit-cards/card/blue-cash-preferred/",
+  notes:"$0 the first year, then $95.",ben:[B("disney","Disney Bundle credit",120,"m",{grp:"streaming",note:"$10 a month on an eligible Disney+ / Hulu / ESPN subscription."}),A("earn","6% at U.S. supermarkets (up to $6,000 a year) and select streaming")]},
+ {id:"csr",issuer:"chase",name:"Chase Sapphire Reserve",fee:795,auFee:195,mil:"mla-scra",src:"https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+  notes:"Refreshed June 2025. Fixed 1.5¢ portal redemptions replaced by Points Boost (base 1¢, up to 2¢ on select bookings); points earned before Oct 2025 by earlier cardholders keep 1.5¢ until Oct 2027.",
+  ben:[B("travel","Annual travel credit",300,"a",{grp:"travel",note:"Automatic on airfare, hotels, car rental and similar; resets each card anniversary."}),
+   B("edit","The Edit hotel credit",500,"a",{grp:"hotel",note:"Up to $250 per prepaid 2-night booking through Chase Travel, $500 per calendar year."}),
+   B("dining","Exclusive Tables dining credit",300,"s",{enroll:true,grp:"dining",note:"$150 per half-year at select OpenTable restaurants; verify eligibility in OpenTable first."}),
+   B("stubhub","StubHub / viagogo credit",300,"s",{enroll:true,note:"$150 per half-year; through 2027."}),
+   B("apple","Apple TV+ and Apple Music",324,"a",{enroll:true,grp:"apple",note:"Complimentary subscriptions; activate by June 2027."}),
+   B("dashpass","DashPass membership",120,"a",{enroll:true,grp:"dashpass"}),B("doordash","DoorDash promos",420,"m",{enroll:true,grp:"doordash",note:"$15 restaurant and two $10 non-restaurant promos a month; needs DashPass."}),
+   B("lyft","Lyft credit",120,"m",{grp:"rideshare",note:"$10 a month through Sept 2027."}),B("peloton","Peloton credit",120,"m",{enroll:true,note:"$10 a month through 2027."}),
+   B("ge","Global Entry / TSA PreCheck / NEXUS",120,"y4",{grp:"ge"}),
+   A("lounge","Sapphire Lounges and Priority Pass",{grp:"lounge",note:"Up to two guests; authorized users get their own access."}),A("status","IHG One Rewards Platinum Elite",{grp:"status",enroll:true}),
+   A("prot","Primary rental car coverage and trip protections")]},
+ {id:"csp",issuer:"chase",name:"Chase Sapphire Preferred",fee:95,auFee:0,mil:"mla-scra",src:"https://creditcards.chase.com/rewards-credit-cards/sapphire/preferred",
+  notes:"Refreshed June 2026: hotel credit raised to $100; the 10% anniversary bonus ended; Hyatt transfers are now 4:3 from this card.",
+  ben:[B("hotel","Hotel credit",100,"a",{grp:"hotel",note:"Prepaid Chase Travel hotel bookings, each card anniversary year."}),B("doordash","DoorDash promo",120,"m",{grp:"doordash",note:"$10 a month non-restaurant promo; needs DashPass (included)."}),
+   B("ge","Global Entry / TSA PreCheck / NEXUS",120,"y4",{grp:"ge"}),A("earn","3X dining, streaming, online grocery and gas; 5X Chase Travel")]},
+ {id:"cfu",issuer:"chase",name:"Chase Freedom Unlimited",fee:0,auFee:0,mil:"mla-scra",src:"https://creditcards.chase.com/cash-back-credit-cards/freedom/unlimited",
+  ben:[B("doordash","DoorDash promo",40,"q",{grp:"doordash",note:"$10 a quarter non-restaurant promo."}),A("earn","1.5% everywhere, 3% dining and drugstores")]},
+ {id:"cff",issuer:"chase",name:"Chase Freedom Flex",fee:0,auFee:0,mil:"mla-scra",src:"https://creditcards.chase.com/cash-back-credit-cards/freedom/flex",
+  ben:[B("doordash","DoorDash promo",40,"q",{grp:"doordash"}),A("earn","5% on rotating quarterly categories (activate each quarter)")]},
+ {id:"hyatt",issuer:"chase",name:"World of Hyatt Credit Card",fee:95,auFee:0,mil:"mla-scra",st:"s",src:"https://www.chase.com/personal/credit-cards/hyatt",
+  ben:[A("fn","Free night (Category 1–4) each anniversary",{st:"s",note:"Another after $15,000 of spending in a year."}),A("status","World of Hyatt Discoverist",{grp:"status",st:"s"})]},
+ {id:"united",issuer:"chase",name:"United Explorer Card",fee:150,auFee:0,mil:"mla-scra",st:"s",src:"https://www.nerdwallet.com/article/credit-cards/united-explorer-card-benefits",
+  notes:"Fee $150 from 2026. Figures from secondary sources; the issuer page could not be loaded.",
+  ben:[B("hotels","United Hotels credit",100,"a",{st:"s",grp:"hotel"}),B("ride","Rideshare credit",60,"a",{st:"s",grp:"rideshare"}),B("avis","Avis / Budget credit",50,"a",{st:"s"}),B("instacart","Instacart credit",120,"m",{st:"s",note:"Through 2027."}),
+   A("club","Two United Club one-time passes a year",{grp:"lounge",st:"s"})]},
+ {id:"vx",issuer:"capone",name:"Capital One Venture X",fee:395,auFee:0,mil:"scra",src:"https://www.capitalone.com/credit-cards/venture-x/",
+  notes:"Capital One applies the SCRA to pre-service accounts but does not waive annual fees under the MLA. Since Feb 2026 authorized users pay $125 a year for lounge access and guests are no longer free below $75,000 of spending.",
+  ben:[B("travel","Capital One Travel credit",300,"a",{grp:"travel",note:"Only for bookings through Capital One Travel."}),B("anniv","10,000 anniversary miles",100,"a",{note:"Redeemable at 1¢ each toward travel purchases."}),B("ge","Global Entry / TSA PreCheck",120,"y4",{grp:"ge"}),
+   A("lounge","Capital One Lounges and Priority Pass",{grp:"lounge",enroll:true})]},
+ {id:"strata",issuer:"citi",name:"Citi Strata Premier",fee:95,auFee:0,mil:"mla-scra",src:"https://www.citi.com/credit-cards/citi-strata-premier-credit-card",
+  notes:"Citi's MLA fee waiver is reported by third parties (request by email with an MLA certificate); no official policy page was found.",
+  ben:[B("hotel","Hotel savings",100,"a",{grp:"hotel",note:"$100 off one $500+ stay per calendar year booked through Citi Travel."}),A("earn","3X on air, hotels, restaurants, supermarkets, gas and EV charging")]}
+];
+CARDS.forEach(c=>{if(c.benFrom){const b=CARDS.find(x=>x.id===c.benFrom);c.ben=b.ben.map(x=>Object.assign({},x)).concat(c.extra||[])}});
+const MIL_TXT={"mla-scra":"Amex and Chase waive consumer-card fees for MLA-covered borrowers; check your statement.",
+  "scra":"This issuer applies the SCRA only; no MLA fee waiver."};
+const PER_LABEL={m:"monthly",q:"quarterly",s:"twice a year",a:"annual",y4:"every 4 years"};
+const annual=b=>b.per==="y4"?b.amt/4:b.amt;
+const STL={o:"",s:'<span class="status warn">Secondary</span>',v:'<span class="status bad">Verify</span>'};
+
+/* ===== category details (generated from CARDS) ===== */
+const CAT_OF=b=>b.quant?(["hotel","travel","airline"].includes(b.grp)?"travel":"credits"):(["lounge","status"].includes(b.grp)||/night|protection|companion|lounge|club/i.test(b.name))?"travel":(/points|invest|1\.1¢|%|X/.test(b.name)?"points":"travel");
+const CAT_INTRO={
+  credits:"Every credit below is per card account, resets on the stated period and doesn't roll over. Most require enrollment first.",
+  travel:"Lounge access, status and free nights don't multiply across cards that open the same doors. Hotel and airline credits need a qualifying prepaid booking or fee.",
+  points:"Transferable points (Amex Membership Rewards, Chase Ultimate Rewards) move to airline and hotel partners, usually 1:1 in 1,000-point blocks; Hilton is 1:2 from Amex, Hyatt 4:3 from the Sapphire Preferred. Transfers can't be reversed, so find the award first. Portal redemptions are about 1¢ a point; the Schwab Platinum cashes out at 1.1¢.",
+  military:"The SCRA caps interest (which the law says includes fees) at 6% on accounts opened before active duty, on request with orders. The MLA caps consumer credit opened during service at 36% MAPR; because reasonable annual fees don't have to count, fee waivers are issuer policy, not a legal right. Amex and Chase waive consumer-card fees for MLA-covered borrowers (members on orders over 30 days and their spouses and dependents, at the time the account is opened); Capital One applies the SCRA only. Authorized users aren't borrowers under the MLA; issuer AU-fee waivers are policy. Waivers end when active duty ends (Amex gives at least 45 days' notice; Chase and Capital One extend SCRA relief about a year). Business cards are generally excluded."};
+const CAT_LINKS={
+  points:[["Amex transfer partners","https://global.americanexpress.com/rewards/transfer-partners"],["Chase transfer partners","https://www.chase.com/personal/credit-cards/ultimate-rewards/travel-partners"]],
+  military:[["Amex SCRA/MLA policy","https://www.americanexpress.com/us/help-support/service-members-civil-relief/"],["Chase SCRA","https://www.chase.com/digital/military/scra"],["Capital One SCRA","https://www.capitalone.com/military/military-scra/"],["32 CFR Part 232 (MLA)","https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-M/part-232"],["50 U.S.C. §3937 (SCRA)","https://www.law.cornell.edu/uscode/text/50/3937"],["CFPB on the MLA","https://www.consumerfinance.gov/consumer-tools/educator-tools/servicemembers/military-lending-act-mla/"],["DoD MLA lookup","https://mla.dmdc.osd.mil/mla/"]]};
+function renderCardGuide(){
+  $("#bver").textContent=BEN_VERIFIED;
+  $$(".bcat-d").forEach(box=>{const cat=box.dataset.cat;let h=`<p class="small">${CAT_INTRO[cat]}</p>`;
+    if(cat!=="military"){h+=CARDS.filter(c=>c.ben.some(b=>CAT_OF(b)===cat)).map(c=>`<div class="bcat-card"><b>${esc(c.name)}</b> <span class="hint">fee ${fmt(c.fee)}${c.st==="s"?" · "+STL.s:""} · <a href="${c.src}" target="_blank" rel="noopener">issuer page</a></span><ul>${c.ben.filter(b=>CAT_OF(b)===cat).map(b=>`<li>${esc(b.name)}${b.quant?`: <b>${fmt(b.amt)}</b> ${PER_LABEL[b.per]}`:""}${b.enroll?" · enroll":""}${b.st!=="o"?" "+STL[b.st]:""}${b.note?` <span class="hint">${esc(b.note)}</span>`:""}</li>`).join("")}</ul>${c.notes?`<p class="hint">${esc(c.notes)}</p>`:""}</div>`).join("")}
+    if(CAT_LINKS[cat])h+=`<p class="small">Sources: ${CAT_LINKS[cat].map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${l}</a>`).join(" · ")}</p>`;
+    if(cat==="credits")h+=`<p class="hint">Military fee treatment by issuer is in the Military advantages details.</p>`;
+    box.innerHTML=h});
+}
+
+/* ===== calculator state (in memory) ===== */
+let cardSeq=0;
+const KEY_GROUPS=[["uber","Uber / Uber Eats",["uber"]],["lulu","lululemon",["lulu"]],["resy","Resy restaurants",["resy"]],["travel","Travel credits (airline fees, hotel, travel)",["airline","hotel","travel"]],["dining","Other dining credits",["dining"]],["streaming","Streaming / entertainment",["streaming"]]];
+const PERSON_ONCE=new Set(Object.keys(GROUPS).filter(g=>GROUPS[g].mode==="person"));
+function addCard(id){const def=CARDS.find(c=>c.id===id);if(!def)return;plan.cards.push({uid:++cardSeq,card:def.id,name:def.name,owner:"me"});touched.briefing=true;renderCards();recalcCards()}
+function cardDef(h){return CARDS.find(c=>c.id===h.card)}
+function renderCards(){
+  const box=$("#cardsList");box.innerHTML="";show($("#cards-empty"),!plan.cards.length);show($("#calcOut"),!!plan.cards.length);
+  plan.cards.forEach((h,i)=>{const el=document.createElement("span");el.className="chip";
+    el.innerHTML=`<span>${esc(h.name)}</span><select data-cc="${i}.owner" aria-label="Who holds ${esc(h.name)}"><option value="me">Me</option><option value="spouse">Spouse</option><option value="other">Other</option></select><button type="button" data-ccrm="${i}" aria-label="Remove ${esc(h.name)}">×</button>`;
+    el.querySelector("select").value=h.owner;box.appendChild(el)});
+}
+function onCardField(e){const el=e.target;if(!el.dataset||!el.dataset.cc)return;const [i,f]=el.dataset.cc.split(".");const h=plan.cards[+i];if(!h)return;h[f]=el.value;touched.briefing=true;recalcCards()}
+function recalcCards(){
+  if(!plan.cards.length){LAST.cards=null;return}
+  const byGroup={},other=[],seen={};let year=0,fees=0,feesStd=0;const enroll=new Set();
+  plan.cards.forEach(h=>{const d=cardDef(h);feesStd+=d.fee;fees+=(d.mil==="mla-scra"&&!plan.q.noWaiver)?0:d.fee;
+    d.ben.forEach(b=>{if(!b.quant)return;if(b.grp&&PERSON_ONCE.has(b.grp)){const k=b.grp+":"+h.owner;if(seen[k])return;seen[k]=true}
+      const a=annual(b);year+=a;if(b.enroll)enroll.add(b.name);
+      const kg=KEY_GROUPS.find(([,,gs])=>gs.includes(b.grp));
+      if(kg){byGroup[kg[0]]=byGroup[kg[0]]||{label:kg[1],n:0,year:0,cards:[]};const o=byGroup[kg[0]];o.n++;o.year+=a;o.cards.push(`${h.name}: ${fmt(b.amt)} ${PER_LABEL[b.per]}`)}
+      else other.push(`${esc(b.name)} (${esc(h.name)}): ${fmt(b.amt)} ${PER_LABEL[b.per]}${b.enroll?", enroll":""}`)})});
+  const key=KEY_GROUPS.map(([k])=>byGroup[k]).filter(Boolean);const everyday=["uber","lulu","resy","travel"].reduce((t,k)=>t+(byGroup[k]?byGroup[k].year:0),0);
+  const foodKeys=["uber","resy","dining","lulu"];const food=foodKeys.reduce((t,k)=>t+(byGroup[k]?byGroup[k].year:0),0);
+  $("#bc-food").textContent=fmt(food/12);$("#bc-foodsub").textContent=food?foodKeys.filter(k=>byGroup[k]).map(k=>`${({uber:"Uber",resy:"Resy",dining:"Dining",lulu:"lululemon"})[k]} ${fmt(byGroup[k].year/12)}`).join(" · ")+" a month":"Uber Eats, Resy, dining and lululemon credits";
+  const waived=feesStd>0&&fees<feesStd;
+  $("#bc-month").textContent=fmt(everyday/12);$("#bc-year").textContent=fmt(year);$("#bc-yearsub").textContent=`${fmt(everyday)} of it everyday credits`;
+  $("#bc-fees").textContent=fmt(fees);$("#bc-feesub").textContent=waived?`${fmt(feesStd)} standard; assumed waived for active duty`:fees?"as charged":"no annual fees";
+  $("#bc-table").innerHTML=`<thead><tr><th>Credit</th><th>Cards</th><th>Per month</th><th>Per year</th></tr></thead><tbody>${key.map(o=>`<tr><th scope="row">${esc(o.label)}<br><span class="hint">${Object.entries(o.cards.reduce((m,x)=>{m[x]=(m[x]||0)+1;return m},{})).map(([x,c])=>esc(x)+(c>1?` ×${c}`:"")).join(" · ")}</span></th><td class="n">${o.n}</td><td class="n">${fmt(o.year/12)}</td><td class="n">${fmt(o.year)}</td></tr>`).join("")}<tr><th scope="row"><b>Food and shopping money (Uber, Resy, dining, lululemon)</b></th><td class="n">—</td><td class="n"><b>${fmt(food/12)}</b></td><td class="n"><b>${fmt(food)}</b></td></tr><tr><th scope="row"><b>Everyday credits (Uber, lululemon, Resy, travel)</b></th><td class="n">—</td><td class="n"><b>${fmt(everyday/12)}</b></td><td class="n"><b>${fmt(everyday)}</b></td></tr></tbody>`;
+  $("#bc-other").innerHTML=other.length?`<ul>${other.map(x=>`<li>${x}</li>`).join("")}</ul><p class="hint">Items that can only be used once per person (Global Entry, CLEAR, memberships) are counted once.</p>`:`<p class="hint">Nothing else to list.</p>`;
+  const f=[];
+  if(everyday)f.push(["good",`<b>${fmt(everyday/12)} a month</b> in Uber, lululemon, Resy and travel credits is sitting on these cards. Put them toward rides, meals out and trips you'd already pay for, and your monthly costs drop by that much.`]);
+  const multi=key.filter(o=>o.n>1);if(multi.length)f.push(["warn",`Several cards carry the same kind of credit (${multi.map(o=>`${o.label.split(" (")[0]}: ${o.n}`).join("; ")}). They stack only up to what your household would really spend there.`]);
+  if(enroll.size)f.push(["info",`<b>Enroll first:</b> ${[...enroll].slice(0,8).map(esc).join("; ")}${enroll.size>8?` and ${enroll.size-8} more`:""}. Credits don't apply until you do.`]);
+  if(fees>0)f.push(["warn",`You'd pay ${fmt(fees)} in fees. Compare that with the credits you'd actually use before keeping each card.`]);
+  const dup=plan.cards.reduce((m,h)=>{m[h.card+h.owner]=(m[h.card+h.owner]||0)+1;return m},{});if(Object.values(dup).some(v=>v>1))f.push(["info","The same card appears twice for the same person. Keep it only if they hold two separate accounts."]);
+  flags("#bc-flags",f);
+  LAST.cards={food,names:plan.cards.map(h=>h.name),key:key.map(o=>({label:o.label,n:o.n,year:o.year})),month:everyday/12,everyday,year,fees,feesStd,waived,enroll:[...enroll]};
+}
+function freeMoney(){plan.cards=[];cardSeq=0;[["gold","me"],["gold","spouse"],["plat","me"],["plat","spouse"],["schwab","me"],["schwab","spouse"]].forEach(([c,o])=>{addCard(c);plan.cards[plan.cards.length-1].owner=o});renderCards();recalcCards();
+  const c=LAST.cards;flags("#bc-flags",[["good",`<b>Free money: ${fmt(c.food/12)} a month for food and shopping.</b> Two Golds, two Platinums and two Schwab Platinums, fees waived on active duty, carry ${fmt(c.food)} a year in Uber Eats, Resy, dining and lululemon credits. Order dinner on Uber Eats, book date night through Resy, buy workout clothes at lululemon, and that part of your budget is covered before your paycheck is touched.`],...$$("#bc-flags .flag").map(e=>[e.classList[1],e.firstChild.innerHTML])]);
+  $("#bc-food").closest(".readout").scrollIntoView({behavior:"smooth",block:"center"})}
+function exampleHousehold(){plan.cards=[];cardSeq=0;[["plat","me"],["schwab","me"],["gold","me"],["plat","spouse"],["schwab","spouse"],["gold","spouse"],["csr","me"],["aspire","spouse"]].forEach(([c,o])=>{addCard(c);plan.cards[plan.cards.length-1].owner=o});renderCards();recalcCards();
+  flags("#bc-flags",[["info","Illustrative household: a dual-military couple, six Amex accounts, a Sapphire Reserve and an Aspire. Not a recommendation."],...$$("#bc-flags .flag").map(e=>[e.classList[1],e.firstChild.innerHTML])])}
+
+/* ===== value a redemption ===== */
+function calcValue(){
+  if(!$("#v-cpp"))return null;
+  const cash=n(plan.v.cash),pts=n(plan.v.pts),fees=n(plan.v.fees),base=n(plan.v.base);
+  if(!cash||!pts){$("#v-cpp").textContent="—";$("#v-sub").textContent="Enter a cash price and the points required.";flags("#v-flags",[]);return null}
+  const cpp=(cash-fees)/pts*100;$("#v-cpp").textContent=cpp.toFixed(2)+"¢";
+  $("#v-sub").textContent=`(${fmt(cash)} − ${fmt(fees)}) ÷ ${pts.toLocaleString()} points`;
+  const f=[];if(base)f.push([cpp>=base*1.25?"good":cpp>=base?"info":"warn",cpp>=base*1.25?`Strong: well above your ${base}¢ fallback. The award saves ${fmt(cash-fees-pts*base/100)} compared with paying cash and using points elsewhere.`:cpp>=base?`Fair: about the same as your ${base}¢ fallback. Either choice is reasonable; keep the points if you have a better use coming.`:`Weak: below your ${base}¢ fallback. Pay cash (or redeem at the fallback rate) and save the points.`]);
+  f.push(["info","Confirm award availability before transferring points; transfers can't be undone."]);
+  flags("#v-flags",f);LAST.value={cash,pts,fees,base,cpp};return LAST.value;
+}
+
+/* ===== easter egg: zoom + terminal ===== */
+const egg=(()=>{
+  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");let timer=[],running=false;
+  const lines=["> link established","> decrypting …","> clearance check … UNNECESSARY","","Secrets, secrets are no fun.","Secrets are for everyone.","","> opening briefing: OPERATION FREE MONEY"];
+  function clearTimers(){timer.forEach(clearTimeout);timer=[]}
+  function start(){if(running)return;running=true;const z=$("#zoom");z.hidden=false;$("#term").hidden=true;$("#term-enter").hidden=true;$("#term-out").textContent="";$("#term-status").textContent="HANDSHAKE";
+    $("#zoomSatBody").innerHTML=$("#satBody").innerHTML;document.body.classList.add("zooming");orbit.setActive(false);
+    const quick=reduce.matches;z.classList.toggle("instant",quick);
+    requestAnimationFrame(()=>z.classList.add("on"));
+    timer.push(setTimeout(showTerm,quick?50:1500));
+    $("#term-abort").focus({preventScroll:true});}
+  function showTerm(){const t=$("#term");t.hidden=false;const out=$("#term-out");let i=0;const quick=reduce.matches;
+    const step=()=>{if(i<lines.length){out.textContent+=(i?"\n":"")+lines[i];i++;if(i===3)$("#term-status").textContent="OPEN";timer.push(setTimeout(step,quick?0:(lines[i-1]===""?250:520)))}else{$("#term-enter").hidden=false;$("#term-enter").focus({preventScroll:true});$("#term-status").textContent="READY"}};
+    quick?(out.textContent=lines.join("\n"),$("#term-enter").hidden=false,$("#term-status").textContent="READY",$("#term-enter").focus({preventScroll:true})):step();}
+  function end(go){clearTimers();const z=$("#zoom");z.classList.remove("on","instant");z.hidden=true;document.body.classList.remove("zooming");running=false;
+    if(go)location.hash="briefing";else{orbit.setActive(location.hash===""||location.hash==="#home");$("#satBtn").focus({preventScroll:true})}}
+  function init(){const btn=$("#satBtn");btn.addEventListener("click",start);
+    $("#term-enter").addEventListener("click",()=>end(true));$("#term-abort").addEventListener("click",()=>end(false));
+    document.addEventListener("keydown",e=>{if(running&&e.key==="Escape")end(false)});}
+  return {init,start,end,state:()=>({running})};
+})();
+
+function initBriefing(){
+  renderCardGuide();
+  $("#cardList").innerHTML=CARDS.map(c=>`<option value="${esc(c.name)}">`).join("");
+  const find=q=>{q=q.trim().toLowerCase();if(!q)return null;return CARDS.find(c=>c.name.toLowerCase()===q)||CARDS.find(c=>c.name.toLowerCase().includes(q))||null};
+  const add=()=>{const c=find($("#cardSearch").value);if(c){addCard(c.id);$("#cardSearch").value=""}else if($("#cardSearch").value.trim()){flags("#bc-flags",[["info","That card isn't in the list yet. The list covers the premium Amex, Chase, Capital One and Citi cards with recurring credits."]]);show($("#calcOut"),true)}$("#cardSearch").focus()};
+  $("#cardAdd").addEventListener("click",add);$("#cardSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();add()}});
+  $("#cardExample").addEventListener("click",exampleHousehold);$("#cardFree").addEventListener("click",freeMoney);
+  $("#cardsList").addEventListener("change",onCardField);
+  $("#cardsList").addEventListener("click",e=>{const rm=e.target.closest("[data-ccrm]");if(rm){plan.cards.splice(+rm.dataset.ccrm,1);renderCards();recalcCards()}});
+  $("#bc-nowaiver").addEventListener("change",recalcCards);
+  egg.init();
+}

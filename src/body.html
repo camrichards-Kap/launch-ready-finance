@@ -1,0 +1,966 @@
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="glow" aria-hidden="true"></div>
+<div id="zoom" class="zoom" hidden aria-live="polite">
+  <div class="zoom-stars" aria-hidden="true"></div>
+  <div class="zoom-sat" aria-hidden="true">
+    <svg viewBox="-60 -28 120 52"><g id="zoomSatBody"></g></svg>
+  </div>
+  <div class="terminal" id="term" hidden>
+    <div class="term-bar"><span>SECURE LINK · SAT-LRF-01</span><span id="term-status">HANDSHAKE</span></div>
+    <pre class="term-out" id="term-out" aria-label="Terminal output"></pre>
+    <div class="actions"><button class="btn primary" id="term-enter" type="button" hidden>Open the briefing →</button><button class="btn ghost" id="term-abort" type="button">Back to the toolkit</button></div>
+  </div>
+</div>
+
+
+<a class="skip no-print" href="#main" id="skipLink">Skip to content</a>
+<header class="top no-print">
+  <div class="top-in">
+    <a class="brand" href="#home" aria-label="Launch Ready Finance home">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="8" fill="none" stroke="var(--silver)" stroke-width="1.6"/><ellipse cx="15" cy="15" rx="13.5" ry="4.6" fill="none" stroke="var(--accent)" stroke-width="1.3" transform="rotate(-24 15 15)"/><circle cx="26.4" cy="10.4" r="2.1" fill="var(--cyan)"/></svg>
+      <b>Launch Ready</b>
+    </a>
+    <button class="btn sm" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#setup">Get Started</a>
+      <a href="#pay">Income</a>
+      <a href="#budget">Budget</a>
+      <a href="#housing">Housing</a>
+      <a href="#move">Moving</a>
+      <a href="#wealth">Savings</a>
+      <a href="#outlook">Outlook</a>
+      <a href="#help">Help</a>
+      <a href="#summary" class="sum">My Summary</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ===================== HOME ===================== -->
+<section class="view" data-page="home" aria-labelledby="h-home">
+  <div class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">Financial readiness · For every service member</div>
+      <h1 id="h-home">A clear financial plan for your <em>first years</em> in uniform.</h1>
+      <p class="lede">Map your income, build a budget, plan your housing and prepare for your next assignment. Then save a personal summary.</p>
+      <div class="hero-actions">
+        <a class="go primary" href="#pay"><div><b>Build my financial plan</b><span>Income, budget and housing in about 10 minutes</span></div></a>
+        <a class="go" href="#setup"><div><b>Get my finances set up</b><span>The first steps that matter most</span></div></a>
+        <a class="go" href="#move"><div><b>Prepare for my first assignment</b><span>Moving money, BAH and housing</span></div></a>
+      </div>
+      <p class="privacy-line"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 2.5 3.6v4c0 3.3 2.3 5.8 5.5 6.9 3.2-1.1 5.5-3.6 5.5-6.9v-4z" fill="none" stroke="var(--cyan)" stroke-width="1.3"/></svg>Nothing you enter is saved or sent anywhere. It stays in this browser tab.</p>
+    </div>
+    <div class="scene" id="scene">
+      <svg viewBox="0 0 600 600" role="img" aria-label="A satellite following an inclined orbit around Earth">
+        <defs>
+          <radialGradient id="earthFill" cx="36%" cy="34%" r="75%">
+            <stop offset="0" stop-color="#3f86cf"/><stop offset=".45" stop-color="#1f5ea3"/><stop offset=".8" stop-color="#0f3a6e"/><stop offset="1" stop-color="#0a2a52"/>
+          </radialGradient>
+          <linearGradient id="night" x1="0" y1="0" x2="1" y2=".35">
+            <stop offset=".42" stop-color="#030712" stop-opacity="0"/><stop offset=".78" stop-color="#030712" stop-opacity=".72"/>
+          </linearGradient>
+          <radialGradient id="atmo" cx="50%" cy="50%" r="50%">
+            <stop offset=".86" stop-color="#5fd6e4" stop-opacity="0"/><stop offset=".93" stop-color="#5fd6e4" stop-opacity=".28"/><stop offset="1" stop-color="#5fd6e4" stop-opacity="0"/>
+          </radialGradient>
+          <clipPath id="earthClip"><circle cx="300" cy="330" r="160"/></clipPath>
+          <linearGradient id="landFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9bb57a"/><stop offset=".45" stop-color="#6e9150"/><stop offset=".88" stop-color="#8e9c66"/><stop offset=".93" stop-color="#e6ebee"/><stop offset="1" stop-color="#f4f7fa"/></linearGradient>
+          <radialGradient id="limb" cx="42%" cy="38%" r="62%"><stop offset=".55" stop-color="#9fd2ff" stop-opacity="0"/><stop offset=".86" stop-color="#0a2447" stop-opacity=".35"/><stop offset="1" stop-color="#061a36" stop-opacity=".85"/></radialGradient>
+          <linearGradient id="cell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e5aa6"/><stop offset=".5" stop-color="#1b3f7e"/><stop offset="1" stop-color="#122c5c"/></linearGradient>
+          <linearGradient id="wingGloss" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset=".35" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+          <linearGradient id="mli" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1cf5a"/><stop offset=".45" stop-color="#c99a2a"/><stop offset="1" stop-color="#7d5d15"/></linearGradient>
+          <linearGradient id="mliDark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a67c1f"/><stop offset="1" stop-color="#5a4210"/></linearGradient>
+          <linearGradient id="mliTop" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#d4ad3c"/></linearGradient>
+          <radialGradient id="dish" cx="40%" cy="20%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#c7d0db"/><stop offset="1" stop-color="#7c8898"/></radialGradient>
+        </defs>
+        <circle cx="300" cy="330" r="262" fill="none" stroke="#2e4166" stroke-width="1" stroke-dasharray="2 7" opacity=".55"/>
+        <path id="orbitBack" d="" fill="none" stroke="#6cb4ff" stroke-width="1.2" opacity=".28"/>
+        <g id="layerBack"></g>
+        <circle cx="300" cy="330" r="176" fill="url(#atmo)"/>
+        <circle cx="300" cy="330" r="160" fill="url(#earthFill)"/>
+        <g clip-path="url(#earthClip)">
+          <g id="land"><g fill="url(#landFill)" stroke="#3d5a35" stroke-width=".5" stroke-linejoin="round"><path d="M62 46 C90 34 140 36 185 42 C230 46 290 54 328 64 C340 78 336 96 318 104 C306 114 302 130 296 142 C284 150 266 150 254 164 C244 156 236 140 228 128 C216 112 200 100 180 94 C150 86 120 90 92 80 C72 74 58 62 62 46 Z
+M338 26 C360 24 388 30 400 44 C404 60 396 76 380 82 C360 84 342 76 336 60 C332 48 332 34 338 26 Z
+M284 168 C300 158 326 156 348 172 C366 188 368 212 358 236 C348 262 336 280 318 292 C306 296 300 282 298 262 C294 238 286 214 282 194 C280 182 280 174 284 168 Z
+M480 62 C500 52 528 48 556 52 C572 60 576 80 566 94 C552 104 530 108 512 110 C498 104 486 90 480 76 Z
+M500 112 C526 102 560 100 592 108 C610 124 614 152 608 178 C604 206 590 232 574 250 C560 262 544 262 532 248 C522 230 514 208 506 186 C498 162 494 134 500 112 Z
+M562 40 C600 28 660 24 730 24 C790 28 850 44 892 62 C906 80 900 100 870 112 C846 118 826 116 806 136 C790 154 766 160 744 148 C716 140 694 146 668 136 C640 128 612 120 592 110 C574 96 560 70 562 40 Z
+M694 150 C706 142 722 144 732 160 C734 176 722 190 706 184 C696 176 692 162 694 150 Z
+M758 208 C780 198 814 198 846 210 C866 224 866 246 850 262 C826 272 796 268 772 256 C756 244 752 224 758 208 Z
+M860 160 C874 154 894 156 902 172 C900 186 886 194 872 190 C860 182 856 170 860 160 Z
+M0 296 C60 288 120 300 180 292 C240 286 300 298 360 292 C420 288 480 300 540 292 C600 288 660 300 720 292 C780 288 840 300 900 292 C940 290 970 296 1000 294 L1000 320 L0 320 Z"/><path d="M62 46 C90 34 140 36 185 42 C230 46 290 54 328 64 C340 78 336 96 318 104 C306 114 302 130 296 142 C284 150 266 150 254 164 C244 156 236 140 228 128 C216 112 200 100 180 94 C150 86 120 90 92 80 C72 74 58 62 62 46 Z
+M338 26 C360 24 388 30 400 44 C404 60 396 76 380 82 C360 84 342 76 336 60 C332 48 332 34 338 26 Z
+M284 168 C300 158 326 156 348 172 C366 188 368 212 358 236 C348 262 336 280 318 292 C306 296 300 282 298 262 C294 238 286 214 282 194 C280 182 280 174 284 168 Z
+M480 62 C500 52 528 48 556 52 C572 60 576 80 566 94 C552 104 530 108 512 110 C498 104 486 90 480 76 Z
+M500 112 C526 102 560 100 592 108 C610 124 614 152 608 178 C604 206 590 232 574 250 C560 262 544 262 532 248 C522 230 514 208 506 186 C498 162 494 134 500 112 Z
+M562 40 C600 28 660 24 730 24 C790 28 850 44 892 62 C906 80 900 100 870 112 C846 118 826 116 806 136 C790 154 766 160 744 148 C716 140 694 146 668 136 C640 128 612 120 592 110 C574 96 560 70 562 40 Z
+M694 150 C706 142 722 144 732 160 C734 176 722 190 706 184 C696 176 692 162 694 150 Z
+M758 208 C780 198 814 198 846 210 C866 224 866 246 850 262 C826 272 796 268 772 256 C756 244 752 224 758 208 Z
+M860 160 C874 154 894 156 902 172 C900 186 886 194 872 190 C860 182 856 170 860 160 Z
+M0 296 C60 288 120 300 180 292 C240 286 300 298 360 292 C420 288 480 300 540 292 C600 288 660 300 720 292 C780 288 840 300 900 292 C940 290 970 296 1000 294 L1000 320 L0 320 Z" transform="translate(1000 0)"/></g><g fill="#cbb98a" opacity=".35"><ellipse cx="548" cy="140" rx="34" ry="16"/><ellipse cx="800" cy="236" rx="30" ry="12"/><ellipse cx="700" cy="70" rx="40" ry="10"/><ellipse cx="1548" cy="140" rx="34" ry="16"/><ellipse cx="1800" cy="236" rx="30" ry="12"/><ellipse cx="1700" cy="70" rx="40" ry="10"/></g></g>
+          <g id="clouds" fill="#ffffff" opacity=".22"><g><ellipse cx="120" cy="90" rx="60" ry="9"/><ellipse cx="300" cy="200" rx="48" ry="7"/><ellipse cx="470" cy="60" rx="70" ry="8"/><ellipse cx="640" cy="230" rx="55" ry="7"/><ellipse cx="820" cy="120" rx="65" ry="9"/><ellipse cx="930" cy="250" rx="40" ry="6"/><ellipse cx="560" cy="150" rx="36" ry="5"/></g><g transform="translate(1000 0)"><ellipse cx="120" cy="90" rx="60" ry="9"/><ellipse cx="300" cy="200" rx="48" ry="7"/><ellipse cx="470" cy="60" rx="70" ry="8"/><ellipse cx="640" cy="230" rx="55" ry="7"/><ellipse cx="820" cy="120" rx="65" ry="9"/><ellipse cx="930" cy="250" rx="40" ry="6"/><ellipse cx="560" cy="150" rx="36" ry="5"/></g></g>
+        </g>
+        <circle cx="300" cy="330" r="160" fill="url(#limb)"/>
+        <circle cx="300" cy="330" r="160" fill="url(#night)"/>
+        <circle cx="300" cy="330" r="160" fill="none" stroke="#7fe3ee" stroke-width="1.4" opacity=".55"/>
+        <path id="orbitFront" d="" fill="none" stroke="#6cb4ff" stroke-width="1.4" opacity=".6"/>
+        <g id="layerFront">
+          <g id="sat" transform="translate(132 402) scale(0.95)">
+            <g id="satBody">
+              <!-- solar wings -->
+              <g id="wingL" transform="translate(-9 0)">
+                <line x1="0" y1="0" x2="-8" y2="0" stroke="#aeb7c4" stroke-width="1.6"/>
+                <rect x="-44" y="-9" width="36" height="18" rx=".8" fill="url(#cell)" stroke="#2c3e5e" stroke-width=".5"/>
+                <path d="M-44 -9h36v18h-36z" fill="url(#wingGloss)"/>
+                <path d="M-35 -9v18M-26 -9v18M-17 -9v18M-44 0h36M-44 -4.5h36M-44 4.5h36" stroke="#1a2a48" stroke-width=".45" opacity=".9"/>
+                <rect x="-44" y="-9" width="36" height="18" rx=".8" fill="none" stroke="#8fb3e8" stroke-width=".4" opacity=".7"/>
+              </g>
+              <g id="wingR" transform="translate(9 0) scale(-1 1)">
+                <line x1="0" y1="0" x2="-8" y2="0" stroke="#aeb7c4" stroke-width="1.6"/>
+                <rect x="-44" y="-9" width="36" height="18" rx=".8" fill="url(#cell)" stroke="#2c3e5e" stroke-width=".5"/>
+                <path d="M-44 -9h36v18h-36z" fill="url(#wingGloss)"/>
+                <path d="M-35 -9v18M-26 -9v18M-17 -9v18M-44 0h36M-44 -4.5h36M-44 4.5h36" stroke="#1a2a48" stroke-width=".45" opacity=".9"/>
+                <rect x="-44" y="-9" width="36" height="18" rx=".8" fill="none" stroke="#8fb3e8" stroke-width=".4" opacity=".7"/>
+              </g>
+              <!-- bus: gold MLI with shaded faces -->
+              <path d="M-9 -8 L-5 -11 L9 -11 L9 8 L5 11 L-9 11 Z" fill="url(#mliDark)" stroke="#5a4a1c" stroke-width=".5"/>
+              <rect x="-9" y="-8" width="14" height="19" rx="1" fill="url(#mli)" stroke="#6b5a24" stroke-width=".5"/>
+              <path d="M-9 -8 L-5 -11 L9 -11 L5 -8 Z" fill="url(#mliTop)"/>
+              <path d="M-8 -6h12M-8 -3h12M-8 0h12M-8 3h12M-8 6h12M-8 9h12" stroke="#7a6322" stroke-width=".3" opacity=".6"/>
+              <path d="M-6 -8v19M-2 -8v19M2 -8v19" stroke="#c9a94a" stroke-width=".3" opacity=".45"/>
+              <path d="M-9 -8h14" stroke="#f3dc8a" stroke-width=".6" opacity=".8"/>
+              <!-- radiator -->
+              <rect x="-8.2" y="-7" width="5" height="12" fill="#e6ebf1" stroke="#9aa6b5" stroke-width=".35" opacity=".92"/>
+              <path d="M-7.5 -5h3.6M-7.5 -3h3.6M-7.5 -1h3.6M-7.5 1h3.6M-7.5 3h3.6" stroke="#aeb7c4" stroke-width=".3"/>
+              <!-- thruster / aft -->
+              <path d="M-1 11 l1 3 h4 l1 -3z" fill="#6e7684" stroke="#3e4654" stroke-width=".4"/>
+              <!-- dish antenna -->
+              <path d="M-2 -11 L-1 -14" stroke="#aeb7c4" stroke-width=".9"/>
+              <path d="M-9 -14.5 A8.2 8.2 0 0 1 7.4 -14.5 L-9 -14.5 Z" fill="url(#dish)" stroke="#8d9aab" stroke-width=".5"/>
+              <path d="M-9 -14.5 A8.2 8.2 0 0 1 7.4 -14.5" fill="none" stroke="#f4f7fb" stroke-width=".5" opacity=".9"/>
+              <path d="M-5 -14.5 A4 4 0 0 1 3.4 -14.5" fill="none" stroke="#5c6878" stroke-width=".3" opacity=".6"/>
+              <path d="M-0.8 -14.5 L-0.8 -20.5" stroke="#aeb7c4" stroke-width=".55"/>
+              <path d="M-4 -15 L-0.8 -20.5 L2.4 -15" fill="none" stroke="#aeb7c4" stroke-width=".3" opacity=".8"/>
+              <circle cx="-0.8" cy="-21" r="1.1" fill="#d8dee7" stroke="#6e7684" stroke-width=".3"/>
+              <!-- small omni antenna + sensor -->
+              <path d="M7 11 v4" stroke="#c9d3df" stroke-width=".5"/>
+              <rect x="3" y="-4" width="3.5" height="3.5" rx=".4" fill="#1a2434" stroke="#5f7fa8" stroke-width=".35"/>
+              <circle cx="4.75" cy="-2.25" r=".9" fill="#3b7bd8" opacity=".9"/>
+              <!-- sunlit rim -->
+              <path d="M-9 -8 L-9 11" stroke="#fff3c4" stroke-width=".5" opacity=".55"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+      <button class="satbtn" id="satBtn" type="button" aria-label="Tap the satellite to open a hidden briefing" title="Psst… tap the satellite."><span class="sr">Hidden briefing</span></button>
+      <p class="sathint" aria-hidden="true"><span class="blip"></span>Psst… tap the satellite.</p>
+    </div>
+  </div>
+  <nav class="steps" aria-label="Plan steps">
+    <a href="#pay"><span class="n">01</span><b>Enter your income</b><span>Your pay plus household income</span></a>
+    <a href="#budget"><span class="n">02</span><b>Create your budget</b><span>See what's left each month</span></a>
+    <a href="#housing"><span class="n">03</span><b>Plan your housing</b><span>Compare on base, renting, buying</span></a>
+    <a href="#summary"><span class="n">04</span><b>Save your summary</b><span>Download or print your plan</span></a>
+  </nav>
+  <p class="small muted" style="max-width:1040px;margin:0 auto">An educational tool, not an official U.S. Space Force, Department of the Air Force or DoD publication. Figures are estimates using 2026 rates; your LES, orders and finance office are the final word.</p>
+</section>
+
+<!-- ===================== SETUP ===================== -->
+<section class="view" data-page="setup" hidden aria-labelledby="h-setup">
+  <div class="head">
+    <div class="eyebrow">Get started</div>
+    <h1 id="h-setup">Set Up Your Finances</h1>
+    <p class="lede">The decisions that matter most in your first weeks of service, in priority order. Most take under 15 minutes.</p>
+  </div>
+  <details class="checklist" data-list="setup"></details>
+  <div class="grid2" style="gap:28px;align-items:start">
+    <div class="section">
+      <h2>If your pay is late or wrong</h2>
+      <div class="prose">
+        <p><span class="kind rule">Rule</span> You're paid on the 1st and 15th; if that's a weekend or holiday, the workday before. Your first payment after entering service can take several weeks to arrive and may come as a lump sum.</p>
+        <ul>
+          <li>Compare your <button class="term" data-term="LES">LES</button> with your orders and report errors to finance in writing, through your chain.</li>
+          <li>If you'll run short, ask finance about an emergency partial payment of pay you've already earned.</li>
+          <li>Don't spend money you haven't received yet: back pay, reimbursements or a first BAH payment.</li>
+          <li>You repay overpayments even when they're the government's error. Ask before spending an unexpected deposit.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="section">
+      <h2>Avoid these traps</h2>
+      <div class="prose">
+        <ul>
+          <li><b>A big car payment.</b> Keep payment, insurance, gas and upkeep near 10–15% of take-home pay.</li>
+          <li><b>Renting to your BAH.</b> <button class="term" data-term="BAH">BAH</button> is a ceiling, not a target. Utilities and savings come out of it too.</li>
+          <li><b>High-cost credit.</b> Payday loans, pawn shops and carried card balances. The <button class="term" data-term="MLA">MLA</button> caps most consumer credit at 36% APR, but not car loans secured by the car.</li>
+          <li><b>Commission-based "advice."</b> Compare any investment or insurance pitch with the TSP and SGLI first.</li>
+          <li><b>Allotment-only sellers.</b> DoD has banned new allotments to buy, lease or rent personal property since 2015.</li>
+        </ul>
+        <p class="small muted">Short on cash in an emergency? The <a href="https://www.afas.org" target="_blank" rel="noopener">Air &amp; Space Forces Aid Society</a> (and each service's relief society) offers interest-free loans and grants.</p>
+      </div>
+    </div>
+  </div>
+  <div class="next"><a class="btn" href="#home">← Home</a><a class="btn primary" href="#pay">Next: Understand your income →</a></div>
+</section>
+
+<!-- ===================== PAY / INCOME ===================== -->
+<section class="view" data-page="pay" hidden aria-labelledby="h-pay">
+  <div class="head">
+    <div class="eyebrow">Your plan · Step 1 of 3</div>
+    <h1 id="h-pay">Understand Your Income</h1>
+    <p class="lede">Start with your own military pay. Then add any other income your household relies on.</p>
+  </div>
+  <div class="panel" data-sec="pay">
+    <div class="panel-bar"><h2>Your military pay</h2><span class="small muted" id="pay-mode"></span></div>
+    <div class="panel-in">
+      <div class="fields">
+        <div class="grid2">
+          <div class="field"><label for="p-grade">Rank</label><select id="p-grade" data-k="p.grade"></select><span class="hint">Titles shown are Space Force; pay grades and basic pay are the same in every service.</span></div>
+          <div class="field"><label for="p-yos">Years of service</label><select id="p-yos" data-k="p.yos"></select></div>
+        </div>
+        <div class="field"><span class="lbl" id="l-deps">Dependents (spouse or children)</span>
+          <div class="seg" role="radiogroup" aria-labelledby="l-deps"><label><input type="radio" name="p-deps" value="0" data-k="p.deps">No</label><label><input type="radio" name="p-deps" value="1" data-k="p.deps">Yes</label></div>
+          <span class="hint">Changes your BAH rate.</span></div>
+        <div class="field"><label for="p-mha">Permanent duty station</label><select id="p-mha" data-k="p.mha"></select>
+          <span class="hint">Sets your <button class="term" data-term="BAH">BAH</button>. During training, BAH follows the permanent duty station on your orders; confirm with finance.</span></div>
+        <div class="field"><label for="p-live">Where you live</label>
+          <select id="p-live" data-k="p.live"><option value="off">Off base or privatized housing</option><option value="quarters">Government quarters (dorm), no dependents</option></select>
+          <span class="hint">Members without dependents in government quarters don't receive full BAH.</span></div>
+        <details class="more"><summary>Other pay, taxes and deductions</summary>
+          <div class="fields">
+            <div class="grid2">
+              <div class="field"><label for="p-otherTax">Special or incentive pay <span class="opt">(taxable, monthly)</span></label><div class="money"><input type="number" id="p-otherTax" data-k="p.otherTax" min="0" step="1" inputmode="decimal"></div></div>
+              <div class="field"><label for="p-otherFree">Other tax-free allowances <span class="opt">(monthly)</span></label><div class="money"><input type="number" id="p-otherFree" data-k="p.otherFree" min="0" step="1" inputmode="decimal"></div></div>
+            </div>
+            <span class="hint">Check your LES for which pays are taxable. Most special and incentive pays are taxable; examples of tax-free allowances include Family Separation Allowance and overseas COLA. Leave blank if none.</span>
+            <div class="grid2">
+              <div class="field"><label for="p-filing">Tax filing status</label><select id="p-filing" data-k="p.filing"><option value="single">Single</option><option value="mfj">Married filing jointly</option><option value="hoh">Head of household</option></select></div>
+              <div class="field"><label for="p-kids">Children under 17 <span class="opt">(child tax credit)</span></label><select id="p-kids" data-k="p.kids"><option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label for="p-stateCode">State you file taxes with</label><select id="p-stateCode" data-k="p.stateCode"><option value="">Choose a state…</option></select></div>
+              <div class="field"><label for="p-state">State tax rate used <span class="opt">(auto)</span></label><div class="pct"><input type="number" id="p-state" data-k="p.state" min="0" max="15" step="0.1" inputmode="decimal"></div></div>
+            </div>
+            <span class="hint" id="p-statehint">Pick the state on your LES (state of legal residence), not where you're stationed. The rate fills in automatically; edit it if you know yours.</span>
+            <span class="hint">Rules from <a href="https://myairforcebenefits.us.af.mil/Which-states-tax-my-Active-Duty-or-Reserve-military-pay" target="_blank" rel="noopener">MyAirForceBenefits</a>; rates from the Tax Foundation (2026). Combat-zone pay is exempt everywhere.</span>
+            <div class="grid2">
+              <div class="field"><label for="p-tsp"><button class="term" data-term="TSP">TSP</button> contribution</label><div class="pct"><input type="number" id="p-tsp" data-k="p.tsp" min="0" max="100" step="1" inputmode="decimal"></div></div>
+              <div class="field"><label for="p-tsptype">TSP type</label><select id="p-tsptype" data-k="p.tsptype"><option value="roth">Roth (taxed now)</option><option value="trad">Traditional (pre-tax)</option></select></div>
+            </div>
+            <div class="field"><label for="p-sgli"><button class="term" data-term="SGLI">SGLI</button> life insurance</label><select id="p-sgli" data-k="p.sgli"><option value="500">$500,000 (default)</option><option value="400">$400,000</option><option value="300">$300,000</option><option value="250">$250,000</option><option value="100">$100,000</option><option value="0">Declined</option></select></div>
+            <div class="field"><label for="p-les">Your actual take-home <span class="opt">(optional, from your LES)</span></label><div class="money"><input type="number" id="p-les" data-k="p.les" min="0" step="1" inputmode="decimal" placeholder="Use the estimate"></div><span class="hint">If you enter this, it replaces the estimated take-home everywhere. Allotments on your LES lower this number.</span></div>
+          </div>
+        </details>
+      </div>
+      <div class="result" aria-live="polite">
+        <div class="readout"><div class="k" id="pay-k">Your estimated monthly take-home</div><div class="v" id="pay-take">—</div><div class="s" id="pay-takesub"></div></div>
+        <table class="ledger" id="pay-ledger"></table>
+        <div class="flags" id="pay-flags"></div>
+      </div>
+    </div>
+    <div class="panel-note">Estimate. Federal tax is your share of 2026 annual liability spread over 12 months; withholding on your LES can differ. Social Security and Medicare apply to basic pay only. Bonuses and allotments are not included.</div>
+  </div>
+
+  <div class="panel" data-sec="income">
+    <div class="panel-bar"><h2>Other household income</h2><button class="btn sm primary" id="inc-add" type="button">+ Add another income source</button></div>
+    <div class="panel-in one">
+      <div id="inc-list" class="fields"></div>
+      <p class="muted small" id="inc-empty">Optional. Add a spouse's pay, a part-time job, a side business, rental income or anything else your household relies on. You only need a monthly amount.</p>
+      <div class="readout" id="hh-sum" hidden><div class="k">Household take-home each month</div><div class="v"></div><div class="s"></div></div>
+      <div class="tbl"><table class="t cmp" id="hh-table"></table></div>
+      <div class="flags" id="hh-flags"></div>
+    </div>
+    <div class="panel-note">Amounts entered as take-home are used as-is. For amounts entered before taxes, the toolkit estimates extra federal income tax on the combined household (using your filing status) and payroll tax (7.65% for wages, about 14.1% self-employment tax for side businesses). State tax on other income is not estimated.</div>
+  </div>
+
+  <details class="more"><summary>How to check your LES each month</summary>
+    <div class="prose" style="margin-top:12px">
+      <ol>
+        <li><b>Entitlements:</b> basic pay, BAS and BAH appear, and BAH uses the right location and dependency status.</li>
+        <li><b>Deductions:</b> taxes, Social Security and Medicare, SGLI and TSP match what you chose.</li>
+        <li><b>Allotments:</b> only the ones you set up.</li>
+        <li><b>Leave:</b> you earn 2.5 days a month.</li>
+        <li><b>Remarks:</b> debts, advances and corrections appear here first.</li>
+      </ol>
+    </div>
+  </details>
+  <div class="next"><a class="btn" href="#setup">← Get started</a><a class="btn primary" href="#budget">Next: Create your budget →</a></div>
+</section>
+
+<!-- ===================== BUDGET ===================== -->
+<section class="view" data-page="budget" hidden aria-labelledby="h-budget">
+  <div class="head">
+    <div class="eyebrow">Your plan · Step 2 of 3</div>
+    <h1 id="h-budget">Create Your Budget</h1>
+    <p class="lede">Plan around your household's take-home pay, not gross pay. Fill in what you know; every field is optional.</p>
+  </div>
+  <div class="ask" role="group" aria-labelledby="q-goal">
+    <p class="q" id="q-goal">What would you like to do?</p>
+    <div class="choices" data-q="budgetGoal">
+      <label class="choice"><input type="radio" name="q-goal" value="scratch" data-k="q.budgetGoal"><div><b>Build a budget</b><span>Start from scratch</span></div></label>
+      <label class="choice"><input type="radio" name="q-goal" value="review" data-k="q.budgetGoal"><div><b>Review my budget</b><span>Check it against common guidelines</span></div></label>
+      <label class="choice"><input type="radio" name="q-goal" value="spend" data-k="q.budgetGoal"><div><b>Spend less</b><span>Find where to cut first</span></div></label>
+      <label class="choice"><input type="radio" name="q-goal" value="save" data-k="q.budgetGoal"><div><b>Save more</b><span>See what extra saving adds up to</span></div></label>
+      <label class="choice"><input type="radio" name="q-goal" value="flow" data-k="q.budgetGoal"><div><b>Understand cash flow</b><span>Where household money comes from and when</span></div></label>
+    </div>
+    <p class="hint">Optional. The budget works the same either way; your choice adds focused help below it.</p>
+  </div>
+  <div class="panel" data-sec="budget">
+    <div class="panel-bar"><h2>Monthly budget</h2><div class="actions"><label class="small muted" for="b-exhh" style="display:flex;gap:6px;align-items:center">Example household <select id="b-exhh" aria-label="Example household" style="font-size:.84rem;padding:5px 8px"></select></label><button class="btn sm" id="b-example" type="button">Try an example</button><button class="btn sm ghost" id="b-clear" type="button">Clear budget</button></div></div>
+    <div class="panel-in">
+      <div class="fields" id="b-fields">
+        <div class="field"><span class="lbl">Household income</span>
+          <div class="readout" style="padding:12px 14px"><div class="s" id="b-income-src"></div></div></div>
+      </div>
+      <div class="result" aria-live="polite">
+        <div class="readout"><div class="k">Left each month</div><div class="v" id="b-left">—</div><div class="s" id="b-leftsub"></div></div>
+        <div class="stack" id="b-stack" aria-hidden="true"></div>
+        <div class="legend" id="b-legend"></div>
+        <table class="ledger" id="b-ledger"></table>
+        <div class="flags" id="b-flags"></div>
+      </div>
+    </div>
+    <div class="panel-note">Your TSP contribution is already taken out of take-home, so enter only additional saving. "Try an example" fills in illustrative amounts; they are not recommendations or current prices.</div>
+  </div>
+  <div class="panel" id="b-focus" data-sec="budget" hidden></div>
+
+  <div class="ask" role="group" aria-labelledby="q-debt" data-sec="debt">
+    <p class="q" id="q-debt">Do you have any of these debts?</p>
+    <div class="choices" id="debt-choices">
+      <label class="choice"><input type="checkbox" value="student" data-k="q.d_student"><div><b>Student loans</b></div></label>
+      <label class="choice"><input type="checkbox" value="auto" data-k="q.d_auto"><div><b>Car loan</b></div></label>
+      <label class="choice"><input type="checkbox" value="card" data-k="q.d_card"><div><b>Credit card balance</b><span>carried month to month</span></div></label>
+      <label class="choice"><input type="checkbox" value="other" data-k="q.d_other"><div><b>Other debt</b><span>personal loans, family, medical</span></div></label>
+      <label class="choice"><input type="checkbox" value="none" data-k="q.d_none"><div><b>No debt</b></div></label>
+    </div>
+  </div>
+  <div id="debt-out" class="section" hidden></div>
+  <div class="next"><a class="btn" href="#pay">← Your income</a><a class="btn primary" href="#housing">Next: Plan your housing →</a></div>
+</section>
+
+<!-- ===================== HOUSING ===================== -->
+<section class="view" data-page="housing" hidden aria-labelledby="h-housing">
+  <div class="head">
+    <div class="eyebrow">Your plan · Step 3 of 3</div>
+    <h1 id="h-housing">Plan Your Housing</h1>
+    <p class="lede">Tell us where you live now. We'll show the tools that fit, from managing today's costs to planning your next home.</p>
+  </div>
+  <div class="ask" role="group" aria-labelledby="q-house">
+    <p class="q" id="q-house">What best describes your current housing situation?</p>
+    <div class="choices" data-q="housing">
+      <label class="choice"><input type="radio" name="q-house" value="own" data-k="q.housing"><div><b>I own a home</b></div></label>
+      <label class="choice"><input type="radio" name="q-house" value="rent" data-k="q.housing"><div><b>I rent</b></div></label>
+      <label class="choice"><input type="radio" name="q-house" value="gov" data-k="q.housing"><div><b>I live in base housing</b><span>privatized or government quarters</span></div></label>
+      <label class="choice"><input type="radio" name="q-house" value="family" data-k="q.housing"><div><b>I live with family</b><span>or another arrangement</span></div></label>
+      <label class="choice"><input type="radio" name="q-house" value="move" data-k="q.housing"><div><b>I need to find housing</b><span>moving soon</span></div></label>
+      <label class="choice"><input type="radio" name="q-house" value="unsure" data-k="q.housing"><div><b>I'm not sure yet</b></div></label>
+    </div>
+    <label class="check" id="planMoveWrap"><input type="checkbox" id="q-planMove" data-k="q.planMove"> <span>I'm also planning a move or expect PCS orders</span></label>
+    <p class="hint" id="planMoveNote" hidden></p>
+  </div>
+
+  <div class="callout-q" data-mod="none"><p class="muted">Choose an option above to see the tools that fit. You can change it at any time without losing anything you've entered.</p></div>
+
+  <div class="panel" data-mod="unsure">
+    <div class="panel-bar"><h2>Find your starting point</h2></div>
+    <div class="panel-in one">
+      <div class="guide">
+        <button class="go" type="button" data-set-housing="own"><div><b>I pay a mortgage on a home I own</b><span>Manage your current home costs</span></div></button>
+        <button class="go" type="button" data-set-housing="rent"><div><b>I pay rent to a landlord</b><span>Check your rent against your budget</span></div></button>
+        <button class="go" type="button" data-set-housing="gov"><div><b>I live on base</b><span>Out-of-pocket costs and BAH</span></div></button>
+        <button class="go" type="button" data-set-housing="family"><div><b>I stay with family or friends</b><span>Contributions and saving opportunities</span></div></button>
+        <button class="go" type="button" data-set-housing="move"><div><b>I'll need a place soon</b><span>Afford, compare and choose a new home</span></div></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" data-mod="current" data-sec="hcur">
+    <div class="panel-bar"><h2 id="cur-title">Your current housing costs</h2><span class="small muted">These amounts also fill your budget.</span></div>
+    <div class="panel-in">
+      <div class="fields">
+        <div class="field" data-for="gov"><label for="p-live2">Type of base housing</label>
+          <select id="p-live2" data-k="p.live"><option value="off">Privatized base housing (rent paid from BAH)</option><option value="quarters">Dormitory or government quarters</option></select></div>
+        <div class="field" data-for="own rent gov family"><label for="c-rent" id="c-rent-l">Monthly payment</label><div class="money"><input type="number" id="c-rent" data-k="b.rent" min="0" step="1" inputmode="decimal"></div>
+          <span class="hint" id="c-rent-h"></span><button class="btn sm" type="button" id="c-useBah" data-for="gov" hidden>Use my BAH as the rent</button></div>
+        <div class="field" data-for="own"><label for="h-escrow">Does your payment include property tax and insurance?</label>
+          <select id="h-escrow" data-k="h.escrow"><option value="yes">Yes, they're paid from escrow</option><option value="no">No, I pay them separately</option></select></div>
+        <div class="grid2" data-for="own" id="c-ownextra">
+          <div class="field"><label for="c-ptaxm">Property tax <span class="opt">(monthly)</span></label><div class="money"><input type="number" id="c-ptaxm" data-k="b.ptaxm" min="0" step="1" inputmode="decimal"></div></div>
+          <div class="field"><label for="c-homeins">Homeowners insurance <span class="opt">(monthly)</span></label><div class="money"><input type="number" id="c-homeins" data-k="b.homeins" min="0" step="1" inputmode="decimal"></div></div>
+        </div>
+        <div class="grid2" data-for="own">
+          <div class="field"><label for="c-hoa">HOA or condo fees</label><div class="money"><input type="number" id="c-hoa" data-k="b.hoa" min="0" step="1" inputmode="decimal"></div></div>
+          <div class="field"><label for="c-value">Home value <span class="opt">(estimate)</span></label><div class="money"><input type="number" id="c-value" data-k="h.value" min="0" step="1000" inputmode="decimal"></div></div>
+        </div>
+        <div class="field" data-for="own"><label for="c-repairs">Repair and maintenance set-aside <span class="opt">(monthly)</span></label><div class="money"><input type="number" id="c-repairs" data-k="b.repairs" min="0" step="1" inputmode="decimal"></div><span class="hint" id="c-repairs-h">A common rule of thumb is 1–2% of the home's value a year.</span></div>
+        <div class="grid2" data-for="own rent gov family">
+          <div class="field"><label for="c-util" id="c-util-l">Utilities + internet</label><div class="money"><input type="number" id="c-util" data-k="b.util" min="0" step="1" inputmode="decimal"></div></div>
+          <div class="field" data-for="rent gov family"><label for="c-rins">Renters insurance <span class="opt">(your quote)</span></label><div class="money"><input type="number" id="c-rins" data-k="b.homeins" min="0" step="1" inputmode="decimal"></div></div>
+        </div>
+        <div class="field" data-for="rent"><label for="h-lease">When does your lease end?</label>
+          <select id="h-lease" data-k="h.lease"><option value="">Not sure</option><option value="soon">Within 3 months</option><option value="year">In 3–12 months</option><option value="long">More than a year away</option><option value="mtm">Month to month</option></select></div>
+      </div>
+      <div class="result" aria-live="polite">
+        <div class="readout"><div class="k" id="cur-k">Total monthly housing cost</div><div class="v" id="cur-total">—</div><div class="s" id="cur-sub"></div></div>
+        <table class="ledger" id="cur-ledger"></table>
+        <div class="flags" id="cur-flags"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" data-mod="sell" data-sec="hsell">
+    <div class="panel-bar"><h2>If you move: sell or rent it out?</h2></div>
+    <div class="panel-in">
+      <div class="fields">
+        <div class="grid2">
+          <div class="field"><label for="s-value">Home value</label><div class="money"><input type="number" id="s-value" data-k="h.value" min="0" step="1000" inputmode="decimal"></div></div>
+          <div class="field"><label for="s-bal">Mortgage balance</label><div class="money"><input type="number" id="s-bal" data-k="h.balance" min="0" step="1000" inputmode="decimal"></div></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="s-rent">Rent you could charge</label><div class="money"><input type="number" id="s-rent" data-k="h.rentOut" min="0" step="10" inputmode="decimal"></div><span class="hint">Check local listings for similar homes.</span></div>
+          <div class="field"><label for="s-mgmt">Property management</label><div class="pct"><input type="number" id="s-mgmt" data-k="h.mgmt" min="0" max="20" step="0.5" inputmode="decimal"></div><span class="hint">Often 8–12% of rent; ask local managers.</span></div>
+        </div>
+        <div class="field"><label for="s-sell">Selling costs</label><div class="pct"><input type="number" id="s-sell" data-k="h.sell" min="0" max="15" step="0.5" inputmode="decimal"></div><span class="hint">Agent commissions, closing costs and repairs. 6–8% is a common range.</span></div>
+      </div>
+      <div class="result" aria-live="polite">
+        <table class="ledger" id="sell-ledger"></table>
+        <div class="flags" id="sell-flags"></div>
+      </div>
+    </div>
+    <div class="panel-note">Uses your current payment, taxes, HOA and repair set-aside from above. Rental cash flow sets aside one month's rent a year for vacancy. Excludes income taxes on rent, depreciation and capital gains; talk to a tax professional before deciding.</div>
+  </div>
+  <div class="section" data-mod="sell">
+    <div class="prose small"><ul>
+      <li><span class="kind rule">Rule</span> If you sell, up to $250,000 of gain ($500,000 married filing jointly) can be excluded from tax if you lived in the home 2 of the last 5 years. Service members on qualified extended duty can suspend that 5-year period for up to 10 years. See IRS Publication 523.</li>
+      <li><span class="kind guide">Guidance</span> Renting it out makes you a landlord from a distance. You'll need landlord insurance instead of a homeowners policy, cash for vacancies and repairs, and a plan for paying two housing costs at once.</li>
+      <li><span class="kind rule">Rule</span> The SCRA can end a lease you signed as a tenant; it doesn't release you from a mortgage.</li>
+    </ul></div>
+  </div>
+
+  <div class="section" data-mod="plan">
+    <div class="head" style="gap:6px"><h2 id="plan-title">Plan your next home</h2><p class="muted" id="plan-sub"></p></div>
+  </div>
+  <div class="panel" data-mod="plan" data-sec="hplan">
+    <div class="panel-bar"><h2>How much rent fits</h2></div>
+    <div class="panel-in">
+      <div class="fields">
+        <div class="field"><label for="h-mha">Location</label><select id="h-mha" data-k="h.mha"></select><span class="hint" id="h-mha-h">Defaults to your duty station. Change it to your new assignment.</span></div>
+        <div class="grid2">
+          <div class="field"><label for="h-futUtil">Utilities + internet <span class="opt">(estimate)</span></label><div class="money"><input type="number" id="h-futUtil" data-k="h.futUtil" min="0" step="1" inputmode="decimal" placeholder="e.g. 200"></div></div>
+          <div class="field"><label for="h-futRins">Renters insurance <span class="opt">(quote)</span></label><div class="money"><input type="number" id="h-futRins" data-k="h.futRins" min="0" step="1" inputmode="decimal" placeholder="per month"></div></div>
+        </div>
+        <span class="hint">These are for the place you're planning, separate from your current costs. Ask the utility company for the average bill at a specific address, and use a real insurance quote.</span>
+      </div>
+      <div class="result" aria-live="polite">
+        <div class="readout"><div class="k">Comfortable rent range</div><div class="v" id="r-range">—</div><div class="s" id="r-sub"></div></div>
+        <table class="ledger" id="r-ledger"></table>
+        <div class="flags" id="r-flags"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" data-mod="plan" data-sec="hplan">
+    <div class="panel-bar"><h2>Compare your options</h2><div class="actions"><button class="btn sm" id="h-example" type="button">Try an example</button><button class="btn sm ghost" id="h-clear" type="button">Clear</button></div></div>
+    <div class="panel-in one">
+      <div class="grid3">
+        <fieldset class="fields" style="border:0;padding:0;margin:0">
+          <legend class="eyebrow" style="margin-bottom:10px">On-base housing</legend>
+          <div class="field"><label for="h-baseUtil">Utilities included?</label><select id="h-baseUtil" data-k="h.baseUtil"><option value="yes">Yes, basic utilities</option><option value="no">No</option></select></div>
+          <p class="hint">Privatized housing rent is paid from your BAH by allotment. Single members are often housed only if space is available.</p>
+        </fieldset>
+        <fieldset class="fields" style="border:0;padding:0;margin:0">
+          <legend class="eyebrow" style="margin-bottom:10px">Renting</legend>
+          <div class="field"><label for="h-rent">Monthly rent</label><div class="money"><input type="number" id="h-rent" data-k="h.rent" min="0" step="10" inputmode="decimal"></div></div>
+          <div class="field"><label for="h-rentOther">Other monthly costs <span class="opt">(parking, pet rent)</span></label><div class="money"><input type="number" id="h-rentOther" data-k="h.rentOther" min="0" step="5" inputmode="decimal"></div></div>
+        </fieldset>
+        <fieldset class="fields" style="border:0;padding:0;margin:0">
+          <legend class="eyebrow" style="margin-bottom:10px">Buying</legend>
+          <div class="grid2">
+            <div class="field"><label for="h-price">Home price</label><div class="money"><input type="number" id="h-price" data-k="h.price" min="0" step="1000" inputmode="decimal"></div></div>
+            <div class="field"><label for="h-rate">Rate <span class="opt">(lender quote)</span></label><div class="pct"><input type="number" id="h-rate" data-k="h.rate" min="0" max="15" step="0.05" inputmode="decimal"></div></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label for="h-down">Down payment</label><div class="pct"><input type="number" id="h-down" data-k="h.down" min="0" max="100" step="1" inputmode="decimal"></div></div>
+            <div class="field"><label for="h-loan">Loan type</label><select id="h-loan" data-k="h.loan"><option value="va1">VA, first use</option><option value="va2">VA, later use</option><option value="vax">VA, fee-exempt</option><option value="conv">Conventional</option></select></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label for="h-ptax">Property tax / yr</label><div class="money"><input type="number" id="h-ptax" data-k="h.ptax" min="0" step="50" inputmode="decimal"></div></div>
+            <div class="field"><label for="h-hins">Homeowners ins. / yr</label><div class="money"><input type="number" id="h-hins" data-k="h.hins" min="0" step="50" inputmode="decimal"></div></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label for="h-hoa">HOA / month</label><div class="money"><input type="number" id="h-hoa" data-k="h.hoa" min="0" step="5" inputmode="decimal"></div></div>
+            <div class="field"><label for="h-flood">Flood or other ins. / yr</label><div class="money"><input type="number" id="h-flood" data-k="h.flood" min="0" step="50" inputmode="decimal"></div></div>
+          </div>
+          <div class="field"><label for="h-maint">Maintenance set-aside / yr</label><div class="pct"><input type="number" id="h-maint" data-k="h.maint" min="0" max="5" step="0.1" inputmode="decimal"></div><span class="hint">Of the home's price. 1% is a common rule of thumb; older homes often need more.</span></div>
+        </fieldset>
+      </div>
+      <div class="tbl"><table class="t cmp" id="h-table"></table></div>
+      <div class="flags" id="h-flags"></div>
+      <div class="actions" id="h-useWrap" hidden><button class="btn sm" id="h-useRent" type="button">Use the renting costs in my budget</button><span class="hint">Copies rent, utilities and insurance into your budget's housing lines.</span></div>
+      <details class="more"><summary>Is buying worth it over your stay?</summary>
+        <div class="fields">
+          <div class="grid3">
+            <div class="field"><label for="h-years">Years you'll stay</label><input type="number" id="h-years" data-k="h.years" min="1" max="15" step="1" inputmode="numeric"></div>
+            <div class="field"><label for="h-app">Home price growth / yr</label><div class="pct"><input type="number" id="h-app" data-k="h.app" step="0.1" inputmode="decimal"></div></div>
+            <div class="field"><label for="h-rentg">Rent growth / yr</label><div class="pct"><input type="number" id="h-rentg" data-k="h.rentg" step="0.1" inputmode="decimal"></div></div>
+            <div class="field"><label for="h-close">Closing costs</label><div class="pct"><input type="number" id="h-close" data-k="h.close" step="0.1" inputmode="decimal"></div></div>
+            <div class="field"><label for="h-sell">Selling costs</label><div class="pct"><input type="number" id="h-sell" data-k="h.sell" step="0.1" inputmode="decimal"></div></div>
+            <div class="field"><label for="h-ret">Return on cash kept</label><div class="pct"><input type="number" id="h-ret" data-k="h.ret" step="0.1" inputmode="decimal"></div></div>
+          </div>
+          <div class="readout"><div class="k" id="rb-k">Over your stay</div><div class="v" id="rb-v" style="font-size:1.5rem">—</div><div class="s" id="rb-s"></div></div>
+          <div id="rb-chart"></div>
+          <p class="hint">Compares everything you'd pay to own (including buying and selling costs, minus what you'd get back at sale) with what you'd pay to rent. Growth rates are assumptions, not forecasts. Excludes tax effects and rental income.</p>
+        </div>
+      </details>
+    </div>
+    <div class="panel-note">VA funding fee for purchases (loans closed 7 Apr 2023 to 9 Jun 2034): first use 2.15% with under 5% down, 1.5% with 5–10%, 1.25% with 10% or more; later use 3.3% with under 5% down. Assumed financed into the loan. Conventional loans under 20% down include estimated private mortgage insurance at 0.5% of the loan per year.</div>
+  </div>
+
+  <div class="grid2" style="gap:28px;align-items:start" data-mod="plan" id="buy-guide">
+    <div class="section">
+      <h2>Before you decide to buy</h2>
+      <div class="prose"><ul>
+        <li><b>Assignment length.</b> Buying and selling often cost 8–10% of the price combined. A 2–4 year tour gives little time to recover that.</li>
+        <li><b>Relocation risk.</b> Orders can come early. Could you sell quickly, or rent it out and still cover the mortgage through a vacancy?</li>
+        <li><b>Upfront cash.</b> Even with a VA loan and no down payment, you'll need closing costs, moving costs and repairs.</li>
+        <li><b>Maintenance.</b> Owners pay for every repair. Renters call the landlord.</li>
+        <li><b>Emergency savings.</b> Keep your emergency fund whole after closing.</li>
+        <li><b>BAH isn't a mortgage plan.</b> It stops covering this home when you move, and lenders' approval amounts are maximums, not recommendations.</li>
+      </ul></div>
+    </div>
+    <details class="checklist" data-list="lease"></details>
+  </div>
+
+  <details class="more" id="insDetails"><summary>Renters and homeowners insurance explained</summary>
+  <div class="section" style="margin-top:14px">
+    <p class="muted" style="max-width:68ch">A landlord's policy covers the building, not your belongings or your liability. If you rent, you need renters insurance; if you own, homeowners insurance (and your lender will require it). Prices vary widely by location, property, insurer, coverage limits and deductible, so compare real quotes.</p>
+    <div class="tbl"><table class="t">
+      <thead><tr><th>Coverage</th><th>Renters insurance</th><th>Homeowners insurance</th></tr></thead>
+      <tbody>
+        <tr><th>The building</th><td>Not covered; that's the landlord's policy</td><td>Dwelling coverage pays to repair or rebuild the home. Insure to rebuilding cost, which can differ from the sale price.</td></tr>
+        <tr><th>Your belongings</th><td>Personal property coverage, up to your limit</td><td>Personal property coverage, usually a share of the dwelling limit</td></tr>
+        <tr><th>Liability</th><td>If someone is hurt in your home or you damage others' property</td><td>Same, usually with higher limits; consider an umbrella policy later</td></tr>
+        <tr><th>Living elsewhere</th><td>Additional living expenses if a covered loss makes your home unlivable, when the policy includes it</td><td>Same</td></tr>
+        <tr><th>Deductible and limits</th><td colspan="2">You pay the deductible on each claim; the insurer pays up to the limit. A higher deductible lowers the premium but raises what you pay after a loss. Check whether belongings are covered at replacement cost or actual cash value, and the sub-limits for jewelry, electronics or firearms.</td></tr>
+        <tr><th>Common exclusions</th><td colspan="2">Flood and earthquake are usually excluded and need separate policies or endorsements. Wear and tear, pests and lack of maintenance aren't covered. Some policies limit coverage for property in storage or in transit during a move.</td></tr>
+        <tr><th>Who requires it</th><td>Often required by the lease, including in privatized base housing</td><td>Required by your mortgage lender; flood insurance is required in some flood zones</td></tr>
+      </tbody></table></div>
+    <div class="prose small muted"><p><b>Not the same thing:</b> your mortgage payment repays the loan (principal and interest); property tax goes to the local government; homeowners insurance protects the home and your liability. Lenders often collect tax and insurance through an escrow account, so a quoted "payment" may or may not include them. Also review <b>auto insurance</b> whenever you move, since rates follow where the car is garaged, and confirm your <b>SGLI</b> coverage and beneficiaries.</p></div>
+  </div>
+  </details>
+  <div class="next"><a class="btn" href="#budget">← Your budget</a><a class="btn primary" href="#summary">Review my summary →</a></div>
+</section>
+
+<!-- ===================== MOVE ===================== -->
+<section class="view" data-page="move" hidden aria-labelledby="h-move">
+  <div class="head">
+    <div class="eyebrow">Your next assignment</div>
+    <h1 id="h-move">Prepare to Move</h1>
+    <p class="lede">A <button class="term" data-term="PCS">PCS</button> comes with allowances, but most are paid after you travel. Tell us where you are in the process.</p>
+  </div>
+  <div class="ask" role="group" aria-labelledby="q-stage">
+    <p class="q" id="q-stage">Where are you with your next assignment?</p>
+    <div class="choices" data-q="stage">
+      <label class="choice"><input type="radio" name="q-stage" value="none" data-k="q.stage"><div><b>No assignment yet</b></div></label>
+      <label class="choice"><input type="radio" name="q-stage" value="assigned" data-k="q.stage"><div><b>Assignment, no orders yet</b></div></label>
+      <label class="choice"><input type="radio" name="q-stage" value="orders" data-k="q.stage"><div><b>Orders in hand</b><span>preparing to PCS</span></div></label>
+      <label class="choice"><input type="radio" name="q-stage" value="settled" data-k="q.stage"><div><b>Just arrived</b><span>or settled at my duty station</span></div></label>
+    </div>
+  </div>
+  <div class="flags" id="m-stageflags"></div>
+  <div class="panel" data-sec="move" id="m-panel">
+    <div class="panel-bar"><h2>Moving reimbursement estimate</h2><span class="small muted" id="m-who"></span></div>
+    <div class="panel-in">
+      <div class="fields">
+        <div class="field"><label for="m-miles">Official distance (miles)</label><input type="number" id="m-miles" data-k="m.miles" min="0" step="1" inputmode="numeric"><span class="hint">From your orders or the DTMO distance tool.</span></div>
+        <div class="field"><label for="m-type">Type of move</label><select id="m-type" data-k="m.type"><option value="pds">From my current permanent duty station</option><option value="first">From home or training to my first duty station</option></select><span class="hint">Depends on how your training orders were written. Ask finance to confirm.</span></div>
+        <div class="grid2">
+          <div class="field"><label for="m-povs">Vehicles you'll drive</label><select id="m-povs" data-k="m.povs"><option value="1">1</option><option value="2">2</option></select></div>
+          <div class="field"><label for="m-quarters">Government quarters at new station?</label><select id="m-quarters" data-k="m.quarters"><option value="no">No</option><option value="yes">Yes</option></select></div>
+        </div>
+        <div class="grid2" id="m-depcounts">
+          <div class="field"><label for="m-d12">Dependents 12 or older</label><input type="number" id="m-d12" data-k="m.d12" min="0" max="10" step="1" inputmode="numeric"></div>
+          <div class="field"><label for="m-du">Dependents under 12</label><input type="number" id="m-du" data-k="m.du" min="0" max="10" step="1" inputmode="numeric"></div>
+        </div>
+      </div>
+      <div class="result" aria-live="polite">
+        <div class="readout"><div class="k">Estimated reimbursement</div><div class="v" id="m-total">—</div><div class="s" id="m-sub"></div></div>
+        <table class="ledger" id="m-ledger"></table>
+        <div class="flags" id="m-flags"></div>
+      </div>
+    </div>
+    <div class="panel-note">Uses your rank and dependents from the income step. <button class="term" data-term="DLA">DLA</button> 2026 rates; mileage $0.235 per mile (travel on or after 1 Jul 2026); standard CONUS per diem $113 lodging + $68 meals (FY2027). One travel day per 350 miles, plus a day for over 50 miles left. Lodging is reimbursed at actual cost with receipts. Not included: temporary lodging, household goods or PPM payments, overseas allowances.</div>
+  </div>
+  <div class="grid2" style="gap:28px;align-items:start" data-stage="none assigned orders">
+    <div class="section">
+      <h2>What to expect</h2>
+      <div class="prose"><ul>
+        <li><span class="kind rule">Rule</span> <b>Temporary lodging (TLE):</b> up to 21 days while you find housing on a move within the U.S., capped at $290 a day.</li>
+        <li><span class="kind rule">Rule</span> <b>Household goods:</b> the government moves your belongings within a weight allowance for your grade, plus up to 2,000 lb of professional gear. Move yourself (PPM) and you can receive up to 100% of what it would have paid a mover; part is taxable.</li>
+        <li><span class="kind rule">Rule</span> <b>Travel card (<button class="term" data-term="GTCC">GTCC</button>):</b> required for PCS travel expenses unless you're exempt. When you file your voucher, card charges are paid straight to the bank, but you owe the full statement balance by its due date.</li>
+        <li><span class="kind rule">Rule</span> <b>Advance pay</b> is a loan: one month's basic pay (up to three with approval), repaid over 12 months. Use it for deposits and real moving costs only.</li>
+        <li><span class="kind rule">Rule</span> <b>Leases:</b> the SCRA lets you end a residential lease with PCS orders. Car leases qualify only for moves outside the continental U.S. or deployments of 180 days or more.</li>
+      </ul></div>
+    </div>
+    <details class="checklist" data-list="move" data-stage="assigned orders"></details>
+    <div class="section" data-stage="none">
+      <h2>Before you have orders</h2>
+      <div class="prose"><ul>
+        <li><span class="kind guide">Guidance</span> Start a moving fund now. Deposits, travel and temporary lodging are paid before reimbursement arrives.</li>
+        <li><span class="kind guide">Guidance</span> Avoid long commitments that are hard to exit: a lease without a military clause, or a car loan sized to today's BAH.</li>
+        <li>When you get your assignment, come back here; the checklist will appear.</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="grid2" style="gap:28px;align-items:start" data-stage="settled">
+    <details class="checklist" data-list="arrive"></details>
+    <div class="section">
+      <h2>Settling in</h2>
+      <div class="prose"><ul>
+        <li><span class="kind rule">Rule</span> Temporary Lodging Expense covers up to 21 days while you find housing within the U.S., up to $290 a day; claim it on your voucher with receipts.</li>
+        <li><span class="kind rule">Rule</span> Your travel card balance is due in full by the statement date even if your voucher hasn't paid yet.</li>
+        <li><span class="kind guide">Guidance</span> Rebuild your <a href="#budget">budget</a> with your new BAH and local costs, and update your <a href="#housing">housing</a> situation.</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="next"><a class="btn" href="#housing">← Plan your housing</a><a class="btn primary" href="#summary">Review my summary →</a></div>
+</section>
+
+<!-- ===================== WEALTH ===================== -->
+<section class="view" data-page="wealth" hidden aria-labelledby="h-wealth">
+  <div class="head">
+    <div class="eyebrow">Savings</div>
+    <h1 id="h-wealth">Build Your Savings</h1>
+    <p class="lede">An emergency fund protects you this year. The <button class="term" data-term="TSP">TSP</button> builds wealth for decades. Start with whichever you need.</p>
+  </div>
+
+  <div class="section">
+    <h2>Emergency fund</h2>
+    <div class="ask" role="group" aria-labelledby="q-ef">
+      <p class="q" id="q-ef">Where are you with an emergency fund?</p>
+      <div class="choices" data-q="efund">
+        <label class="choice"><input type="radio" name="q-ef" value="none" data-k="q.efund"><div><b>Haven't started</b></div></label>
+        <label class="choice"><input type="radio" name="q-ef" value="building" data-k="q.efund"><div><b>Building one</b></div></label>
+        <label class="choice"><input type="radio" name="q-ef" value="have" data-k="q.efund"><div><b>I have one</b><span>is it enough?</span></div></label>
+      </div>
+    </div>
+    <div class="panel" data-sec="efund" id="ef-panel">
+      <div class="panel-in">
+        <div class="fields">
+          <div class="field" id="ef-cur-wrap"><label for="e-cur">Emergency savings today</label><div class="money"><input type="number" id="e-cur" data-k="e.cur" min="0" step="50" inputmode="decimal"></div></div>
+          <div class="field"><label for="e-ess">Essential monthly expenses</label><div class="money"><input type="number" id="e-ess" data-k="e.ess" min="0" step="10" inputmode="decimal" placeholder="from your budget"></div><span class="hint" id="e-ess-h">Housing, utilities, transportation, groceries, insurance, phone and minimum debt payments.</span></div>
+          <div class="grid2">
+            <div class="field"><label for="e-months">Months to cover</label><select id="e-months" data-k="e.months"><option value="3">3 months</option><option value="4">4 months</option><option value="6">6 months</option></select></div>
+            <div class="field"><label for="e-add">Monthly amount you'll add</label><div class="money"><input type="number" id="e-add" data-k="b.efund" min="0" step="10" inputmode="decimal"></div></div>
+          </div>
+          <span class="hint" id="e-months-h"></span>
+        </div>
+        <div class="result" aria-live="polite">
+          <div class="readout"><div class="k" id="ef-k">Your target</div><div class="v" id="ef-v">—</div><div class="s" id="ef-s"></div></div>
+          <div class="stack" aria-hidden="true"><i id="ef-bar" style="background:linear-gradient(90deg,var(--accent),var(--cyan));width:0"></i></div>
+          <table class="ledger" id="ef-ledger"></table>
+          <div class="flags" id="ef-flags"></div>
+        </div>
+      </div>
+      <div class="panel-note">The monthly amount is shared with the emergency fund line in your budget. Keep this money in a separate, federally insured savings account, and keep a moving fund separate from it.</div>
+    </div>
+  </div>
+
+  <div class="section" id="ret">
+    <h2>Retirement (TSP)</h2>
+    <div class="ask" role="group" aria-labelledby="q-ret">
+      <p class="q" id="q-ret">What fits you best?</p>
+      <div class="choices" data-q="retire">
+        <label class="choice"><input type="radio" name="q-ret" value="none" data-k="q.retire"><div><b>I haven't started</b></div></label>
+        <label class="choice"><input type="radio" name="q-ret" value="contrib" data-k="q.retire"><div><b>I already contribute</b></div></label>
+        <label class="choice"><input type="radio" name="q-ret" value="options" data-k="q.retire"><div><b>Explain my options</b></div></label>
+        <label class="choice"><input type="radio" name="q-ret" value="review" data-k="q.retire"><div><b>Review my strategy</b></div></label>
+      </div>
+    </div>
+    <div class="flags" id="ret-flags"></div>
+    <div class="ret-blocks">
+      <div class="panel" data-sec="tsp" data-ret="calc">
+        <div class="panel-bar"><h2>TSP projection</h2><span class="small muted" id="t-who"></span></div>
+        <div class="panel-in">
+          <div class="fields">
+            <div class="field"><label for="t-pct">Your contribution <span class="opt">(% of basic pay)</span></label><div class="pct"><input type="number" id="t-pct" data-k="p.tsp" min="0" max="100" step="1" inputmode="decimal"></div><span class="hint">Linked to the TSP setting in your income.</span></div>
+            <div class="grid2">
+              <div class="field"><label for="t-years">Years to project</label><input type="number" id="t-years" data-k="t.years" min="1" max="40" step="1" inputmode="numeric"></div>
+              <div class="field"><label for="t-ret">Return after inflation</label><div class="pct"><input type="number" id="t-ret" data-k="t.ret" min="0" max="12" step="0.5" inputmode="decimal"></div></div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label for="t-bal">Current balance <span class="opt">(optional)</span></label><div class="money"><input type="number" id="t-bal" data-k="t.bal" min="0" step="100" inputmode="decimal"></div></div>
+              <div class="field"><label for="t-delay">Compare: wait to start</label><select id="t-delay" data-k="t.delay"><option value="3">3 years</option><option value="5">5 years</option><option value="10">10 years</option></select></div>
+            </div>
+            <div class="field" id="t-promo-wrap"><label for="t-promo">Pay path</label><select id="t-promo" data-k="t.promo"><option value="typical">Typical officer promotions (O-2 at 2 yrs, O-3 at 4 yrs)</option><option value="stay">Stay in current grade</option></select></div>
+            <p class="hint">Uses the 2026 pay table, so results are in today's dollars. Promotions and returns are not guaranteed. Covers your TSP only; a spouse's retirement accounts aren't modeled.</p>
+          </div>
+          <div class="result" aria-live="polite">
+            <div class="readout"><div class="k" id="t-k">Projected balance</div><div class="v" id="t-v">—</div><div class="s" id="t-s"></div></div>
+            <div id="t-chart"></div>
+            <table class="ledger" id="t-ledger"></table>
+          </div>
+        </div>
+        <div class="panel-note">Blended Retirement System: automatic 1% of basic pay after 60 days of service; matching after 2 years of service through 26 (dollar for dollar on the first 3%, 50 cents on the next 2%); 2026 contribution limit $24,500. Does not model special pays, bonuses or continuation pay.</div>
+      </div>
+      <div class="grid2" style="gap:28px;align-items:start" data-ret="info">
+        <div class="section">
+          <h3 style="font-size:1.2rem">How the <button class="term" data-term="BRS">BRS</button> works for you</h3>
+          <div class="prose"><ul>
+            <li><span class="kind rule">Rule</span> You're auto-enrolled at 3%. Contribute <b>5%</b> to receive the full 5% from DoD once matching begins.</li>
+            <li><span class="kind rule">Rule</span> The match is based on <b>basic pay only</b>, not BAH or BAS. DoD's contributions always go to the traditional (pre-tax) balance.</li>
+            <li><span class="kind rule">Rule</span> New accounts default to an age-appropriate <b>L Fund</b>, a diversified mix that gets more conservative over time.</li>
+            <li><span class="kind guide">Guidance</span> Early in a career, taxable income is low because allowances are tax-free, which often makes <b>Roth</b> contributions attractive.</li>
+            <li><span class="kind rule">Rule</span> 2026 limits: $24,500 of your own TSP contributions; $7,500 to an IRA.</li>
+          </ul></div>
+        </div>
+        <div class="section">
+          <h3 style="font-size:1.2rem" id="ret-side-h">Order of priorities</h3>
+          <div class="prose" id="ret-side"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <details class="more"><summary>Later in your career</summary>
+    <div class="tbl" style="margin-top:12px"><table class="t">
+      <thead><tr><th>Topic</th><th>When</th><th>What to know</th></tr></thead>
+      <tbody>
+        <tr><th>Continuation pay</th><td>7–12 years of service</td><td>A one-time BRS payment of 2.5–13 times monthly basic pay for agreeing to serve 3 more years.</td></tr>
+        <tr><th>BRS pension</th><td>20 years of service</td><td>2.0% × years of service × average of your highest 36 months of basic pay.</td></tr>
+        <tr><th>Deployment</th><td>Combat zone service</td><td>Officer pay is tax-free up to a monthly cap. The Savings Deposit Program pays 10% a year on up to $10,000.</td></tr>
+        <tr><th>Life events</th><td>Marriage, children</td><td>Update DEERS, BAH status, SGLI beneficiaries and your will; consider Family SGLI.</td></tr>
+        <tr><th>Leaving service</th><td>Separation</td><td>Convert SGLI to VGLI within 1 year and 120 days. Compare civilian offers on total pay, including tax-free allowances and health care.</td></tr>
+      </tbody></table></div>
+  </details>
+  <div class="next"><a class="btn" href="#move">← Prepare to move</a><a class="btn primary" href="#outlook">Next: Project your pay →</a></div>
+</section>
+<!-- ===================== OUTLOOK ===================== -->
+<section class="view" data-page="outlook" hidden aria-labelledby="h-outlook">
+  <div class="head">
+    <div class="eyebrow">Looking ahead</div>
+    <h1 id="h-outlook">Project Your Pay</h1>
+    <p class="lede">See how basic pay, allowances and take-home change as you gain years of service and promote. Starts from the rank, duty station and dependents on your income page.</p>
+  </div>
+  <div class="panel" data-sec="outlook">
+    <div class="panel-bar"><h2>Pay outlook</h2><span class="small muted" id="o-who"></span></div>
+    <div class="panel-in">
+      <div class="fields">
+        <div class="grid2">
+          <div class="field"><label for="o-entry">Pay entry date <span class="opt">(month)</span></label><input type="month" id="o-entry" data-k="o.entry"><span class="hint">Your Pay Entry Base Date from your LES, or your commissioning or enlistment date. Prior service counts toward years of service.</span></div>
+          <div class="field"><label for="o-horizon">Years to project</label><select id="o-horizon" data-k="o.horizon"><option value="6">6 years</option><option value="10">10 years</option><option value="20">20 years</option><option value="30">30 years</option></select></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="o-raise">Annual pay raise assumption</label><div class="pct"><input type="number" id="o-raise" data-k="o.raise" min="0" max="10" step="0.1" inputmode="decimal"></div><span class="hint">0% shows everything in today's dollars. Recent raises: 3.8% (2026), 4.5% (2025), 5.2% (2024). Raises aren't guaranteed.</span></div>
+          <div class="field"><label for="o-bahg">BAH change assumption</label><div class="pct"><input type="number" id="o-bahg" data-k="o.bahg" min="-5" max="15" step="0.5" inputmode="decimal"></div><span class="hint">Per year, for your current station. BAH is reset each January from local rents; a PCS changes it entirely.</span></div>
+        </div>
+        <div class="field"><span class="lbl">Promotion timing</span>
+          <div class="seg" role="radiogroup" aria-label="Promotion timing"><label><input type="radio" name="o-path" value="typical" data-k="o.path">Typical timeline (editable)</label><label><input type="radio" name="o-path" value="stay" data-k="o.path">Stay in my current grade</label></div></div>
+        <div id="o-promos" class="fields"></div>
+        <p class="hint" id="o-promo-note"></p>
+      </div>
+      <div class="result" aria-live="polite">
+        <div class="readout"><div class="k" id="o-k">Monthly take-home in 5 years</div><div class="v" id="o-v">—</div><div class="s" id="o-s"></div></div>
+        <div id="o-chart"></div>
+        <table class="ledger" id="o-miles"></table>
+      </div>
+    </div>
+    <div class="panel-in one" style="padding-top:0">
+      <div class="tbl"><table class="t cmp" id="o-table"></table></div>
+      <div class="flags" id="o-flags"></div>
+    </div>
+    <div class="panel-note">Uses the 2026 pay table for every year, scaled by your raise assumption. Years of service move you across the table's longevity columns automatically; promotions move you to the next row on the schedule above. Take-home uses the same tax, TSP and SGLI settings as your income page and the same filing status. Special pays, bonuses and future law changes aren't modeled.</div>
+  </div>
+  <div class="prose small muted" style="max-width:68ch">
+    <p><span class="kind rule">Rule</span> Basic pay is set by pay grade and years of service and is identical across services. Longevity steps happen at 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20 and beyond. Promotion timing varies by service, career field and performance; the typical values here are planning estimates, not entitlements.</p>
+    <p><span class="kind guide">Guidance</span> Each raise or promotion is the easiest moment to raise your TSP percentage before the money reaches your account. The <a href="#wealth">TSP projection</a> shows what that does over time.</p>
+  </div>
+  <div class="next"><a class="btn" href="#wealth">← Build your savings</a><a class="btn primary" href="#summary">Review my summary →</a></div>
+</section>
+
+<!-- ===================== SUMMARY ===================== -->
+<section class="view" data-page="summary" hidden aria-labelledby="h-summary">
+  <div class="head no-print">
+    <div class="eyebrow">Your plan</div>
+    <h1 id="h-summary">Your Plan Summary</h1>
+    <p class="lede">One page to put on the fridge, bring to the finance office or a counselor, or work through with your spouse. Save it before you leave: this site keeps nothing.</p>
+  </div>
+  <div class="panel no-print">
+    <div class="panel-in one" style="gap:14px">
+      <div class="field" style="max-width:320px"><label for="sum-name">Name on the summary <span class="opt">(optional)</span></label><input type="text" id="sum-name" data-k="meta.name" maxlength="60" placeholder="e.g. 2d Lt Rivera"></div>
+      <div class="actions" id="saveActions">
+        <button class="btn primary" id="btnPdf" type="button" hidden>Download PDF</button>
+        <button class="btn" id="btnHtml" type="button" hidden>Download printable page</button>
+        <button class="btn primary" id="btnPrint" type="button" hidden>Print or save as PDF</button>
+        <button class="btn" id="btnCopy" type="button">Copy as text</button>
+        <button class="btn ghost" id="btnClear" type="button">Clear my plan</button>
+      </div>
+      <p class="small muted" id="saveMsg" role="status">Your plan exists only in this browser tab. Refreshing or closing the tab erases it.</p>
+      <div id="clearConfirm" class="flag warn" hidden><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span>Erase everything you've entered and all checkmarks?</span><button class="btn sm" id="clearYes" type="button">Erase my plan</button><button class="btn sm ghost" id="clearNo" type="button">Keep it</button></div></div>
+    </div>
+  </div>
+  <div id="docWrap"><article class="doc" id="doc" aria-label="Financial plan summary"></article></div>
+</section>
+
+
+<!-- ===================== HIDDEN: BRIEFING ===================== -->
+
+<section class="view brief" data-page="briefing" hidden aria-labelledby="h-brief">
+  <!-- 1. The secret -->
+  <div class="head">
+    <div class="eyebrow">Unclassified · A hidden page, not an official briefing</div>
+    <h1 id="h-brief">Your cards might be doing more for you than you realize.</h1>
+    <p class="lede">Eligible active-duty members can hold premium credit cards with the annual fee waived. Those cards carry statement credits, lounge access and points worth hundreds to thousands of dollars a year, and most of it goes unused because nobody set a reminder.</p>
+    <div class="stat"><span class="stat-v">$3,024</span><span class="stat-s">in statement credits available on one Platinum card each year, if every credit is used. Fee: $895, or $0 with a verified military waiver. <span class="asof">Verified 2 Nov 2026</span></span></div>
+    <div class="actions"><a class="btn" href="#home">← Back to the toolkit</a><a class="btn sm ghost" href="#briefing" data-jump="bcalc">Skip to my cards</a></div>
+  </div>
+
+  <!-- 2. The benefits -->
+  <div class="section" id="bben">
+    <h2>Four kinds of value</h2>
+    <div class="grid2 bcats">
+      <div class="bcat"><div class="bcat-n">01</div><h3>Cash back &amp; credits</h3>
+        <p>Monthly and quarterly credits for dining, Uber, streaming, airline fees and more. They reset and expire on a schedule, so they only count if you use them on things you'd buy anyway.</p>
+        <p class="bcat-ex">Amex Gold: $10 Uber Cash and $10 dining credit every month, $50 Resy credit each half-year. Up to $424 a year, with enrollment.</p>
+        <details class="more"><summary>See details</summary><div class="bcat-d" data-cat="credits"></div></details></div>
+      <div class="bcat"><div class="bcat-n">02</div><h3>Travel perks</h3>
+        <p>Airport lounges, hotel elite status, free-night certificates and travel protections. Valuable when you travel, worth nothing when you don't, so they're shown as advantages rather than dollars.</p>
+        <p class="bcat-ex">Hilton Aspire: Diamond status and a free weekend night every year, plus up to $400 in resort credits and $200 toward flights.</p>
+        <details class="more"><summary>See details</summary><div class="bcat-d" data-cat="travel"></div></details></div>
+      <div class="bcat"><div class="bcat-n">03</div><h3>Points &amp; miles</h3>
+        <p>Your points may be worth more when transferred to an eligible airline or hotel partner than when redeemed at a fixed rate. Compare the cash price, points required, transfer ratio and additional fees before booking.</p>
+        <p class="bcat-ex">A reliable floor: about 1¢ a point through the issuer's travel portal, or 1.1¢ in cash through the Schwab Platinum. A good partner award can beat that.</p>
+        <details class="more"><summary>See details</summary><div class="bcat-d" data-cat="points"></div></details></div>
+      <div class="bcat"><div class="bcat-n">04</div><h3>Military advantages</h3>
+        <p>Two laws, the SCRA and the MLA, limit what lenders can charge service members. On top of them, American Express and Chase waive annual fees on consumer cards for eligible active-duty members and, at Amex, their MLA-covered spouses. Not every issuer, card, spouse or authorized user qualifies.</p>
+        <p class="bcat-ex">Verify it: check your statement for a $0 fee, or ask the issuer. <a href="https://www.americanexpress.com/us/help-support/service-members-civil-relief/" target="_blank" rel="noopener">Amex policy</a> · <a href="https://www.chase.com/digital/military/scra" target="_blank" rel="noopener">Chase SCRA</a></p>
+        <details class="more"><summary>See details</summary><div class="bcat-d" data-cat="military"></div></details></div>
+    </div>
+    <div class="callout-mini"><b>Multiple premium cards can mean multiple opportunities,</b> but only when the benefits are separate, eligible and useful to your household. One dual-military household holds two Golds, two Platinums, two Schwab Platinums, premium Chase cards and an Aspire. Each separate account has its own credits; one Global Entry fee and one lounge visit are the same whichever card pays. That mix isn't a recommendation for anyone else.</div>
+  </div>
+
+  <!-- 3. Calculator -->
+  <div class="section" id="bcalc">
+    <h2>What are your cards leaving on the table?</h2>
+    <p class="muted" style="max-width:66ch">Add the cards your household holds. The running total shows the everyday credits (Uber, lululemon, Resy, travel) you could be putting toward costs you already pay each month.</p>
+    <div class="panel" data-sec="briefing">
+      <div class="panel-in one">
+        <div class="actions">
+          <label class="field" style="flex-direction:row;align-items:center;gap:8px;flex:1;min-width:220px"><span class="sr" id="l-cardsearch">Find a card</span><input type="text" id="cardSearch" placeholder="Type a card: Platinum, Gold, Sapphire, Aspire…" list="cardList" aria-labelledby="l-cardsearch"><datalist id="cardList"></datalist></label>
+          <button class="btn sm primary" id="cardAdd" type="button">Add</button><button class="btn sm" id="cardFree" type="button">Free money button</button><button class="btn sm ghost" id="cardExample" type="button">Example household</button>
+        </div>
+        <div id="cardsList" class="chips"></div>
+        <p class="hint" id="cards-empty">Add a card once per separate account; two people with their own Platinums means two Platinums. Authorized-user cards share the main account's credits, so leave them out.</p>
+        <div class="result" id="calcOut" hidden>
+          <div class="grid3">
+            <div class="readout"><div class="k">Food and shopping money, per month</div><div class="v" id="bc-food">—</div><div class="s" id="bc-foodsub">Uber Eats, Resy, dining and lululemon credits</div></div>
+            <div class="readout"><div class="k">All everyday credits, per month</div><div class="v" id="bc-month">—</div><div class="s">adds travel credits · <span id="bc-year">—</span> a year in all credits<span id="bc-yearsub" hidden></span></div></div>
+            <div class="readout"><div class="k">Annual fees</div><div class="v" id="bc-fees">—</div><div class="s" id="bc-feesub"></div></div>
+          </div>
+          <div class="tbl"><table class="t cmp" id="bc-table"></table></div>
+          <div class="flags" id="bc-flags"></div>
+          <details class="more"><summary>Everything else these cards include</summary><div id="bc-other" class="bcat-d bc-other" style="margin-top:8px"></div></details>
+          <label class="check" style="margin-top:4px"><input type="checkbox" id="bc-nowaiver" data-k="q.noWaiver"> <span>Count annual fees (not on active duty, or the issuer hasn't waived them)</span></label>
+          <p class="hint">Credits are per card account and reset monthly, quarterly or yearly; they don't roll over. Amounts are each card's current maximum, so the total only matters if you'd spend it anyway. Fees assume the MLA waiver American Express and Chase give active-duty members on consumer cards; Capital One doesn't waive. Lounges, status and points aren't counted.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Checklist -->
+  <div class="section" id="bchk">
+    <h2>Quick-start checklist</h2>
+    <div class="grid2" style="gap:22px;align-items:start">
+      <details class="checklist" data-list="benefits"></details>
+      <div class="prose small muted">
+        <p>Rewards never beat interest: pay statements in full, don't buy things to use a credit, and keep only cards whose benefits you really use. Waivers end with active duty.</p>
+        <p>Your checklist and card estimates appear in <a href="#summary">your summary</a>, which you can download or print. Nothing is saved on this site.</p>
+        <p>Not individualized financial, tax or legal advice. Benefits verified <span id="bver"></span>; terms change often, so confirm with the issuer before relying on an amount.</p>
+      </div>
+    </div>
+  </div>
+  <div class="next"><a class="btn" href="#home">← Back to the toolkit</a><a class="btn primary" href="#summary">Review my summary →</a></div>
+</section>
+
+<!-- ===================== HELP ===================== -->
+<section class="view" data-page="help" hidden aria-labelledby="h-help">
+  <div class="head">
+    <div class="eyebrow">Reference</div>
+    <h1 id="h-help">Answers &amp; Resources</h1>
+    <p class="lede">Find any tool in the toolkit, plus quick answers, official sources and the terms you'll see on orders and pay statements.</p>
+    <div class="jump"><a class="btn sm" href="#help" data-jump="finder">Find a tool</a><a class="btn sm" href="#help" data-jump="q">Common questions</a><a class="btn sm" href="#help" data-jump="res">Official resources</a><a class="btn sm" href="#help" data-jump="gl">Glossary</a><a class="btn sm" href="#help" data-jump="src">Sources &amp; data dates</a><a class="btn sm" href="#help" data-jump="privacy">Your privacy</a></div>
+  </div>
+
+  <div class="section finder" id="finder" aria-labelledby="h-finder">
+    <h2 id="h-finder">Find a tool</h2>
+    <p>Every calculator and guide in one list. Type what you're trying to do, or scan the list; picking one sets up the page and takes you there.</p>
+    <label class="sr" for="finder-q">Search tools</label><input type="search" id="finder-q" placeholder="Try: rent out my house, TSP, moving, state tax…" autocomplete="off">
+    <ul id="finder-list"></ul>
+  </div>
+
+  <div class="section" id="q">
+    <h2>Common questions</h2>
+    <div>
+      <details class="qa"><summary>Are BAH and BAS taxed?</summary><div><p><span class="kind rule">Rule</span> No. They're excluded from federal income tax and payroll taxes and don't appear in Box 1 of your W-2. Basic pay is taxable. That's why a civilian job needs a higher salary to match your take-home pay, and why lenders treat allowances differently.</p></div></details>
+      <details class="qa"><summary>Do I keep BAH I don't spend on rent?</summary><div><p><span class="kind rule">Rule</span> Yes. BAH is set by duty location, grade and dependency status, not by what you pay. It's protected from decreasing while you stay at the same location with the same grade and status. Without dependents in government quarters, you don't receive full BAH.</p></div></details>
+      <details class="qa"><summary>How much should I spend on rent?</summary><div><p><span class="kind guide">Guidance</span> Start from your budget, not a percentage. The <a href="#housing">housing step</a> compares three limits (what your budget leaves, BAH minus utilities and insurance, and 30% of gross pay) and recommends a range at or below the lowest.</p></div></details>
+      <details class="qa"><summary>How big should my emergency fund be?</summary><div><p><span class="kind guide">Guidance</span> Start with $1,000–$2,000, then build to three months of essential expenses in a separate, federally insured savings account. Before a move, set aside its upfront costs separately so the move doesn't drain your emergency fund.</p></div></details>
+      <details class="qa"><summary>Do I need renters insurance if my landlord has insurance?</summary><div><p>Yes. The landlord's policy covers the building, not your belongings or your liability if someone is injured in your home. Many leases, including privatized base housing, require renters insurance.</p></div></details>
+      <details class="qa"><summary>Does homeowners insurance cover floods?</summary><div><p>Usually not. Flood (and often earthquake) coverage is separate. Lenders require flood insurance for homes in certain flood zones, and it's worth considering elsewhere. Check before you buy, since it can change your monthly cost significantly.</p></div></details>
+      <details class="qa"><summary>Should I start the TSP before the match begins?</summary><div><p><span class="kind guide">Guidance</span> Yes. Money invested in your first two years has the longest time to grow, and the habit is easier to set early. The <a href="#wealth">TSP projection</a> shows the cost of waiting.</p></div></details>
+      <details class="qa"><summary>What should I do about student loans?</summary><div><ul><li><span class="kind rule">Rule</span> Active-duty service counts toward Public Service Loan Forgiveness on federal Direct Loans (120 qualifying payments).</li><li><span class="kind rule">Rule</span> The SCRA caps interest at 6% on loans from before active duty. Federal servicers usually apply it automatically; private lenders need a written request with orders.</li><li><span class="kind rule">Rule</span> Federal repayment plans changed in 2025–2026 and the SAVE plan has ended. Check <a href="https://studentaid.gov" target="_blank" rel="noopener">studentaid.gov</a> before choosing a plan.</li></ul></div></details>
+      <details class="qa"><summary>Is a car affordable on my pay?</summary><div><p><span class="kind guide">Guidance</span> A common test: at least 20% down, a loan of 4 years or less, and total car costs (payment, insurance, gas, upkeep) under 10% of gross income. The Military Lending Act doesn't cover a loan secured by the car you're buying, so compare dealer financing with your own bank or credit union.</p></div></details>
+      <details class="qa"><summary>Are premium credit cards with military fee waivers worth it?</summary><div><p><span class="kind guide">Guidance</span> Only once you reliably pay every card in full. Issuer fee waivers are company policy, not a legal right, and can change. Rewards never outweigh interest on a carried balance.</p></div></details>
+      <details class="qa"><summary>Is there a uniform allowance?</summary><div><p><span class="kind rule">Rule</span> Officers can receive a one-time initial uniform allowance of up to $400 and an additional allowance of up to $200 on entering active duty. Neither covers a full set of uniforms, so budget for the rest. Enlisted members receive an initial clothing issue and an annual clothing replacement allowance instead.</p></div></details>
+      <details class="qa"><summary>What financial training is required at my first duty station?</summary><div><p><span class="kind rule">Rule</span> Federal law (10 U.S.C. §992) requires financial literacy training at set points, including arrival at your first duty station, TSP vesting, continuation pay, and events such as marriage or a first child. Your Military &amp; Family Readiness Center runs it.</p></div></details>
+      <details class="qa"><summary>Where can I get free, confidential help?</summary><div><ul><li>Personal Financial Counselor at your base Military &amp; Family Readiness Center.</li><li>Military OneSource: <span class="num">800-342-9647</span> (free counseling and MilTax tax filing).</li><li>Base legal office: leases, contracts, SCRA, wills.</li><li>Air &amp; Space Forces Aid Society: emergency interest-free loans and grants.</li></ul></div></details>
+    </div>
+  </div>
+
+  <div class="section" id="res">
+    <h2>Official resources</h2>
+    <div class="tbl"><table class="t"><thead><tr><th>For</th><th>Go to</th></tr></thead><tbody>
+      <tr><td>Pay, LES, TSP elections, allotments</td><td><a href="https://mypay.dfas.mil" target="_blank" rel="noopener">myPay</a> · <a href="https://www.dfas.mil/MilitaryMembers/payentitlements/Pay-Tables/" target="_blank" rel="noopener">DFAS pay tables</a></td></tr>
+      <tr><td>Benefits explained</td><td><a href="https://myairforcebenefits.us.af.mil" target="_blank" rel="noopener">MyAirForceBenefits</a> (Airmen and Guardians)</td></tr>
+      <tr><td>BAH for a ZIP code</td><td><a href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/" target="_blank" rel="noopener">DTMO BAH calculator</a></td></tr>
+      <tr><td>Travel and moving rules</td><td><a href="https://www.travel.dod.mil/Policy-Regulations/Joint-Travel-Regulations/" target="_blank" rel="noopener">Joint Travel Regulations</a> · <a href="https://planmymove.militaryonesource.mil" target="_blank" rel="noopener">Plan My Move</a></td></tr>
+      <tr><td>SGLI beneficiaries, DEERS</td><td><a href="https://milconnect.dmdc.osd.mil" target="_blank" rel="noopener">milConnect</a> · <a href="https://www.va.gov/life-insurance/options-eligibility/sgli/" target="_blank" rel="noopener">VA SGLI</a></td></tr>
+      <tr><td>TSP and BRS</td><td><a href="https://www.tsp.gov" target="_blank" rel="noopener">tsp.gov</a> · <a href="https://www.militaryonesource.mil/resources/millife-guides/blended-retirement-system/" target="_blank" rel="noopener">BRS guide</a></td></tr>
+      <tr><td>Counseling, MilTax</td><td><a href="https://www.militaryonesource.mil" target="_blank" rel="noopener">Military OneSource</a></td></tr>
+      <tr><td>State tax on military pay</td><td><a href="https://myairforcebenefits.us.af.mil/Which-states-tax-my-Active-Duty-or-Reserve-military-pay" target="_blank" rel="noopener">DAF state list</a></td></tr>
+      <tr><td>Credit reports; lending protections</td><td><a href="https://www.annualcreditreport.com" target="_blank" rel="noopener">annualcreditreport.com</a> · <a href="https://www.consumerfinance.gov/consumer-tools/educator-tools/servicemembers/military-lending-act-mla/" target="_blank" rel="noopener">CFPB: Military Lending Act</a></td></tr>
+      <tr><td>SCRA rights</td><td><a href="https://www.justice.gov/servicemembers" target="_blank" rel="noopener">Department of Justice</a></td></tr>
+      <tr><td>Flood insurance</td><td><a href="https://www.floodsmart.gov" target="_blank" rel="noopener">FloodSmart (National Flood Insurance Program)</a></td></tr>
+      <tr><td>VA home loans; base housing</td><td><a href="https://www.va.gov/housing-assistance/" target="_blank" rel="noopener">VA housing assistance</a> · <a href="https://www.housing.af.mil" target="_blank" rel="noopener">housing.af.mil</a></td></tr>
+      <tr><td>Student loans</td><td><a href="https://studentaid.gov" target="_blank" rel="noopener">studentaid.gov</a></td></tr>
+      <tr><td>Emergency assistance</td><td><a href="https://www.afas.org" target="_blank" rel="noopener">Air &amp; Space Forces Aid Society</a></td></tr>
+    </tbody></table></div>
+  </div>
+
+  <div class="section" id="gl">
+    <h2>Glossary</h2>
+    <dl class="gl" id="glossary"></dl>
+  </div>
+
+  <div class="section" id="src">
+    <h2>Sources &amp; data dates</h2>
+    <p class="muted small" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="status good">Verified</span> matched an official source <span class="status warn">Secondary</span> matched reputable copies; official page not reachable <span class="status bad">Check</span> unconfirmed. Last full review: <span id="reviewed"></span>.</p>
+    <div class="tbl"><table class="t" id="srcTable"><thead><tr><th>Figure</th><th>Value used</th><th>Effective</th><th>Status</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+    <details class="more"><summary>For maintainers: updating rates</summary><div class="prose small" style="margin-top:10px"><p>All rates live in the <span class="num">RATES</span>, <span class="num">PAY</span> and <span class="num">BAH</span> blocks at the top of the page script. Update pay, BAS, BAH, DLA, tax brackets, TSP/IRA limits and SGLI each January; per diem each October; mileage, TLE and travel card rules when DoD announces changes. Then update <span class="num">RATES.reviewed</span>.</p></div></details>
+  </div>
+
+  <div class="section" id="privacy">
+    <h2>Your privacy</h2>
+    <div class="prose">
+      <ul>
+        <li>Everything you enter stays in this browser tab's memory. Nothing is written to cookies, local storage or any database, and nothing is sent to a server, analytics or advertising service.</li>
+        <li>Refreshing or closing the tab erases your plan. "Clear my plan" on the summary page erases it immediately.</li>
+        <li>To keep your plan, download or print the summary. The file goes only where you save it.</li>
+        <li>Creating a PDF loads a PDF library from cdnjs.cloudflare.com. That request contains no information about you or your plan; the PDF is built inside your browser.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div id="tip" role="tooltip" hidden></div>
+</main>
