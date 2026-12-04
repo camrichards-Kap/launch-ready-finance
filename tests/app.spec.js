@@ -190,10 +190,6 @@ test("every Find a tool entry lands on a visible element", async ({ page }) => {
   const { errors } = await open(page);
   const n = await page.evaluate("FINDER.length");
   expect(n).toBeGreaterThan(15);
-  // Known product bug, reported, not yet fixed: this entry targets #rb-v inside the collapsed
-  // "Is buying worth it over your stay?" <details> without open:true, so it lands on nothing.
-  // When the entry is fixed this test fails until the line below is removed.
-  const KNOWN = ["#rb-v"];
   const missed = [];
   for (let i = 0; i < n; i++) {
     await go(page, "help");
@@ -204,7 +200,7 @@ test("every Find a tool entry lands on a visible element", async ({ page }) => {
     await page.waitForTimeout(120); // finderGo opens details and scrolls after 60 ms
     if (!(await page.locator(item.at).first().isVisible())) missed.push(item.at);
   }
-  expect(missed).toEqual(KNOWN);
+  expect(missed).toEqual([]);
   expect(errors).toEqual([]);
 });
 

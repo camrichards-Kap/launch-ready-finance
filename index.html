@@ -929,7 +929,7 @@ M0 296 C60 288 120 300 180 292 C240 286 300 298 360 292 C420 288 480 300 540 292
       <div class="tbl"><table class="t cmp" id="h-table"></table></div>
       <div class="flags" id="h-flags"></div>
       <div class="actions" id="h-useWrap" hidden><button class="btn sm" id="h-useRent" type="button">Use the renting costs in my budget</button><span class="hint">Copies rent, utilities and insurance into your budget's housing lines.</span></div>
-      <details class="more"><summary>Is buying worth it over your stay?</summary>
+      <details class="more" id="rbDetails"><summary>Is buying worth it over your stay?</summary>
         <div class="fields">
           <div class="grid3">
             <div class="field"><label for="h-years">Years you'll stay</label><input type="number" id="h-years" data-k="h.years" min="1" max="15" step="1" inputmode="numeric"></div>
@@ -2591,7 +2591,7 @@ const FINDER=[
   {q:"Rent out my house: what it costs and the monthly cash flow",w:"Housing › If you move: sell or rent it out?",page:"housing",set:{housing:"own",planMove:true},at:'[data-sec="hsell"]',k:"rent out landlord tenant mortgage keep house cash flow"},
   {q:"Sell my house: what I'd walk away with",w:"Housing › If you move: sell or rent it out?",page:"housing",set:{housing:"own",planMove:true},at:'[data-sec="hsell"]',k:"sell equity proceeds closing"},
   {q:"How much rent I can afford at the next base",w:"Housing › How much rent fits",page:"housing",set:{housingIfBlank:"move"},at:'[data-sec="hplan"]',k:"rent afford bah limit new base"},
-  {q:"Compare base housing, renting and buying",w:"Housing › Compare your options",page:"housing",set:{housingIfBlank:"move"},at:'#rb-v',k:"rent vs buy compare own mortgage base housing privatized"},
+  {q:"Compare base housing, renting and buying",w:"Housing › Compare your options",page:"housing",set:{housingIfBlank:"move"},at:'#rbDetails',open:true,k:"rent vs buy compare own mortgage base housing privatized"},
   {q:"Before you buy: VA loan, funding fee, closing costs",w:"Housing › Before you decide to buy",page:"housing",set:{housingIfBlank:"move"},at:'#buy-guide',k:"va loan funding fee buy house mortgage down payment"},
   {q:"My current housing costs (mortgage, rent, base housing)",w:"Housing › Your current costs",page:"housing",set:{housingIfBlank:"rent"},at:'[data-sec="hcur"]',k:"current rent mortgage utilities escrow"},
   {q:"Renters or homeowners insurance",w:"Housing › Your current costs › Insurance",page:"housing",set:{housingIfBlank:"rent"},at:'#insDetails',k:"renters insurance homeowners policy belongings"},

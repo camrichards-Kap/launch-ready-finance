@@ -12,12 +12,10 @@
 - Card calculator redesigned 3 Dec 2026 (3 design-review rounds). Still below target: spacing and
   typography scored 3/5; footnotes ~13px; per-card breakdown wraps 3–5 lines on phones; hover/focus
   states not reviewed.
-- Known bug: Find a tool → "Compare base housing, renting and buying" targets #rb-v inside a
-  closed <details>; the test lists it as KNOWN.
 - Missing: the original docs/audit-log.md (never pushed; CLAUDE.md was rewritten short); no share/OG tags,
   canonical tag or favicon.
 - Next step: confirm the Amex figures on americanexpress.com (approve the site in the
-  Claude app on the computer), then fix the #rb-v shortcut.
+  Claude app on the computer).
 
 ## Open questions
 1. Do the original CLAUDE.md and docs/audit-log.md still exist somewhere? If not, start a fresh audit log.

@@ -990,7 +990,7 @@ const FINDER=[
   {q:"Rent out my house: what it costs and the monthly cash flow",w:"Housing › If you move: sell or rent it out?",page:"housing",set:{housing:"own",planMove:true},at:'[data-sec="hsell"]',k:"rent out landlord tenant mortgage keep house cash flow"},
   {q:"Sell my house: what I'd walk away with",w:"Housing › If you move: sell or rent it out?",page:"housing",set:{housing:"own",planMove:true},at:'[data-sec="hsell"]',k:"sell equity proceeds closing"},
   {q:"How much rent I can afford at the next base",w:"Housing › How much rent fits",page:"housing",set:{housingIfBlank:"move"},at:'[data-sec="hplan"]',k:"rent afford bah limit new base"},
-  {q:"Compare base housing, renting and buying",w:"Housing › Compare your options",page:"housing",set:{housingIfBlank:"move"},at:'#rb-v',k:"rent vs buy compare own mortgage base housing privatized"},
+  {q:"Compare base housing, renting and buying",w:"Housing › Compare your options",page:"housing",set:{housingIfBlank:"move"},at:'#rbDetails',open:true,k:"rent vs buy compare own mortgage base housing privatized"},
   {q:"Before you buy: VA loan, funding fee, closing costs",w:"Housing › Before you decide to buy",page:"housing",set:{housingIfBlank:"move"},at:'#buy-guide',k:"va loan funding fee buy house mortgage down payment"},
   {q:"My current housing costs (mortgage, rent, base housing)",w:"Housing › Your current costs",page:"housing",set:{housingIfBlank:"rent"},at:'[data-sec="hcur"]',k:"current rent mortgage utilities escrow"},
   {q:"Renters or homeowners insurance",w:"Housing › Your current costs › Insurance",page:"housing",set:{housingIfBlank:"rent"},at:'#insDetails',k:"renters insurance homeowners policy belongings"},
