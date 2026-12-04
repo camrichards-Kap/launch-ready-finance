@@ -18,5 +18,12 @@
 - 2026-12-03: Free money = one single member (Platinum, Schwab Platinum, Gold, Sapphire
   Reserve). Example household = member + spouse, 13 cards, all fee-waived on active duty.
   Venture X removed because Capital One doesn't waive fees under the MLA.
+- 2026-12-03: Card calculator redesign. Food and shopping money is the one focal readout
+  (accent edge, larger accent number); totals sit above the card list; the table drops the
+  Cards column and uses short card names so it fits at 390px; the phone card list shows 4 with
+  Show all / Show fewer. Why: on phones the dollar columns were 230px off screen. Rejected:
+  a sideways-scrolling table (hides the numbers); new colors or fonts (kept the site's tokens).
+- 2026-12-03: Calculator styles are scoped under #bcalc / .bc-*. Why: a generic .hero class
+  collided with the homepage hero and blew the readouts up to ~700px tall.
 - Rule: never rerun .github/workflows/fetch-site.yml with an old URL; it overwrites
   index.html and would undo these changes.
