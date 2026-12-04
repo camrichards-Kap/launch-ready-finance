@@ -118,6 +118,8 @@ const CARDS=[
   notes:"Citi's MLA fee waiver is reported by third parties (request by email with an MLA certificate); no official policy page was found.",
   ben:[B("hotel","Hotel savings",100,"a",{grp:"hotel",note:"$100 off one $500+ stay per calendar year booked through Citi Travel."}),A("earn","3X on air, hotels, restaurants, supermarkets, gas and EV charging")]}
 ];
+const SHORT={plat:"Platinum",schwab:"Schwab Platinum",gold:"Gold",aspire:"Hilton Aspire",surpass:"Hilton Surpass",brilliant:"Marriott Brilliant",deltares:"Delta Reserve",bcp:"Blue Cash Preferred",csr:"Sapphire Reserve",csp:"Sapphire Preferred",cfu:"Freedom Unlimited",cff:"Freedom Flex",hyatt:"World of Hyatt",united:"United Explorer",vx:"Venture X",strata:"Strata Premier"};
+const shortName=h=>SHORT[h.card]||h.name;
 CARDS.forEach(c=>{if(c.benFrom){const b=CARDS.find(x=>x.id===c.benFrom);c.ben=b.ben.map(x=>Object.assign({},x)).concat(c.extra||[])}});
 const MIL_TXT={"mla-scra":"Amex and Chase waive consumer-card fees for MLA-covered borrowers; check your statement.",
   "scra":"This issuer applies the SCRA only; no MLA fee waiver."};
@@ -148,12 +150,12 @@ function renderCardGuide(){
 let cardSeq=0;
 const KEY_GROUPS=[["uber","Uber / Uber Eats",["uber"]],["lulu","lululemon",["lulu"]],["resy","Resy restaurants",["resy"]],["travel","Travel credits (airline fees, hotel, travel)",["airline","hotel","travel"]],["dining","Other dining credits",["dining"]],["streaming","Streaming / entertainment",["streaming"]]];
 const PERSON_ONCE=new Set(Object.keys(GROUPS).filter(g=>GROUPS[g].mode==="person"));
-function addCard(id){const def=CARDS.find(c=>c.id===id);if(!def)return;plan.cards.push({uid:++cardSeq,card:def.id,name:def.name,owner:"me"});touched.briefing=true;renderCards();recalcCards()}
+function addCard(id){const def=CARDS.find(c=>c.id===id);if(!def)return;plan.cards.push({uid:++cardSeq,card:def.id,name:def.name,owner:"me"});touched.briefing=true;pressPreset(null);renderCards();recalcCards()}
 function cardDef(h){return CARDS.find(c=>c.id===h.card)}
 function renderCards(){
-  const box=$("#cardsList");box.innerHTML="";show($("#cards-empty"),!plan.cards.length);show($("#calcOut"),!!plan.cards.length);
+  const box=$("#cardsList");box.innerHTML="";if(!plan.cards.length)delete box.dataset.all;const more=$("#cardsMore");const all=!!box.dataset.all;box.classList.toggle("clip",plan.cards.length>4&&!all);show(more,plan.cards.length>4);more.textContent=all?"Show fewer":`Show all ${plan.cards.length} cards`;more.setAttribute("aria-expanded",String(all));show($("#cards-empty"),!plan.cards.length);show($("#calcOut"),!!plan.cards.length);
   plan.cards.forEach((h,i)=>{const el=document.createElement("span");el.className="chip";
-    el.innerHTML=`<span>${esc(h.name)}</span><select data-cc="${i}.owner" aria-label="Who holds ${esc(h.name)}"><option value="me">Me</option><option value="spouse">Spouse</option><option value="other">Other</option></select><button type="button" data-ccrm="${i}" aria-label="Remove ${esc(h.name)}">×</button>`;
+    el.innerHTML=`<span title="${esc(h.name)}">${esc(shortName(h))}</span><select data-cc="${i}.owner" aria-label="Who holds ${esc(h.name)}"><option value="me">Me</option><option value="spouse">Spouse</option><option value="other">Other</option></select><button type="button" data-ccrm="${i}" aria-label="Remove ${esc(h.name)}">×</button>`;
     el.querySelector("select").value=h.owner;box.appendChild(el)});
 }
 function onCardField(e){const el=e.target;if(!el.dataset||!el.dataset.cc)return;const [i,f]=el.dataset.cc.split(".");const h=plan.cards[+i];if(!h)return;h[f]=el.value;touched.briefing=true;recalcCards()}
@@ -164,18 +166,17 @@ function recalcCards(){
     d.ben.forEach(b=>{if(!b.quant)return;if(b.grp&&PERSON_ONCE.has(b.grp)){const k=b.grp+":"+h.owner;if(seen[k])return;seen[k]=true}
       const a=annual(b);year+=a;if(b.enroll)enroll.add(b.name);
       const kg=KEY_GROUPS.find(([,,gs])=>gs.includes(b.grp));
-      if(kg){byGroup[kg[0]]=byGroup[kg[0]]||{label:kg[1],n:0,year:0,cards:[]};const o=byGroup[kg[0]];o.n++;o.year+=a;o.cards.push(`${h.name}: ${fmt(b.amt)} ${PER_LABEL[b.per]}`)}
-      else other.push(`${esc(b.name)} (${esc(h.name)}): ${fmt(b.amt)} ${PER_LABEL[b.per]}${b.enroll?", enroll":""}`)})});
-  const key=KEY_GROUPS.map(([k])=>byGroup[k]).filter(Boolean);const everyday=["uber","lulu","resy","travel"].reduce((t,k)=>t+(byGroup[k]?byGroup[k].year:0),0);
+      if(kg){byGroup[kg[0]]=byGroup[kg[0]]||{label:kg[1],n:0,year:0,by:{}};const o=byGroup[kg[0]];o.n++;o.year+=a;const u=o.by[h.uid]=o.by[h.uid]||{name:shortName(h),amt:0};u.amt+=a}
+      else other.push(`${esc(b.name)} (${esc(shortName(h))}): ${fmt(b.amt)} ${PER_LABEL[b.per]}${b.enroll?", enroll":""}`)})});
+  const key=KEY_GROUPS.map(([k])=>byGroup[k]).filter(Boolean);key.forEach(o=>{o.cards=Object.values(o.by).map(u=>`${u.name} ${fmt(u.amt)}`)});const everyday=["uber","lulu","resy","travel"].reduce((t,k)=>t+(byGroup[k]?byGroup[k].year:0),0);
   const foodKeys=["uber","resy","dining","lulu"];const food=foodKeys.reduce((t,k)=>t+(byGroup[k]?byGroup[k].year:0),0);
   $("#bc-food").textContent=fmt(food/12);$("#bc-foodsub").textContent=food?foodKeys.filter(k=>byGroup[k]).map(k=>`${({uber:"Uber",resy:"Resy",dining:"Dining",lulu:"lululemon"})[k]} ${fmt(byGroup[k].year/12)}`).join(" · ")+" a month":"Uber Eats, Resy, dining and lululemon credits";
   const waived=feesStd>0&&fees<feesStd;
   $("#bc-month").textContent=fmt(everyday/12);$("#bc-year").textContent=fmt(year);$("#bc-yearsub").textContent=`${fmt(everyday)} of it everyday credits`;
   $("#bc-fees").textContent=fmt(fees);$("#bc-feesub").textContent=waived?`${fmt(feesStd)} standard; assumed waived for active duty`:fees?"as charged":"no annual fees";
-  $("#bc-table").innerHTML=`<thead><tr><th>Credit</th><th>Cards</th><th>Per month</th><th>Per year</th></tr></thead><tbody>${key.map(o=>`<tr><th scope="row">${esc(o.label)}<br><span class="hint">${Object.entries(o.cards.reduce((m,x)=>{m[x]=(m[x]||0)+1;return m},{})).map(([x,c])=>esc(x)+(c>1?` ×${c}`:"")).join(" · ")}</span></th><td class="n">${o.n}</td><td class="n">${fmt(o.year/12)}</td><td class="n">${fmt(o.year)}</td></tr>`).join("")}<tr><th scope="row"><b>Food and shopping money (Uber, Resy, dining, lululemon)</b></th><td class="n">—</td><td class="n"><b>${fmt(food/12)}</b></td><td class="n"><b>${fmt(food)}</b></td></tr><tr><th scope="row"><b>Everyday credits (Uber, lululemon, Resy, travel)</b></th><td class="n">—</td><td class="n"><b>${fmt(everyday/12)}</b></td><td class="n"><b>${fmt(everyday)}</b></td></tr></tbody>`;
+  $("#bc-table").innerHTML=`<thead><tr><th>Credit</th><th>Month</th><th>Year</th></tr></thead><tbody>${key.map(o=>`<tr><th scope="row">${esc(o.label)}<span class="bc-by">${Object.entries(o.cards.reduce((m,x)=>{m[x]=(m[x]||0)+1;return m},{})).map(([x,c])=>esc(x).replace(/ (\$[\d,]+)$/," $1")+(c>1?` ×${c}`:"")).join(" · ")}</span></th><td class="n">${fmt(o.year/12)}</td><td class="n">${fmt(o.year)}</td></tr>`).join("")}</tbody><tfoot><tr><th scope="row">Food and shopping money<span class="bc-by">Uber, Resy, dining, lululemon</span></th><td class="n">${fmt(food/12)}</td><td class="n">${fmt(food)}</td></tr><tr><th scope="row">Everyday credits<span class="bc-by">Uber, lululemon, Resy, travel</span></th><td class="n">${fmt(everyday/12)}</td><td class="n">${fmt(everyday)}</td></tr></tfoot>`;
   $("#bc-other").innerHTML=other.length?`<ul>${other.map(x=>`<li>${x}</li>`).join("")}</ul><p class="hint">Items that can only be used once per person (Global Entry, CLEAR, memberships) are counted once.</p>`:`<p class="hint">Nothing else to list.</p>`;
   const f=[];
-  if(everyday)f.push(["good",`<b>${fmt(everyday/12)} a month</b> in Uber, lululemon, Resy and travel credits is sitting on these cards. Put them toward rides, meals out and trips you'd already pay for, and your monthly costs drop by that much.`]);
   const multi=key.filter(o=>o.n>1);if(multi.length)f.push(["warn",`Several cards carry the same kind of credit (${multi.map(o=>`${o.label.split(" (")[0]}: ${o.n}`).join("; ")}). They stack only up to what your household would really spend there.`]);
   if(enroll.size)f.push(["info",`<b>Enroll first:</b> ${[...enroll].slice(0,8).map(esc).join("; ")}${enroll.size>8?` and ${enroll.size-8} more`:""}. Credits don't apply until you do.`]);
   if(fees>0)f.push(["warn",`You'd pay ${fmt(fees)} in fees. Compare that with the credits you'd actually use before keeping each card.`]);
@@ -183,10 +184,11 @@ function recalcCards(){
   flags("#bc-flags",f);
   LAST.cards={food,names:plan.cards.map(h=>h.name),key:key.map(o=>({label:o.label,n:o.n,year:o.year})),month:everyday/12,everyday,year,fees,feesStd,waived,enroll:[...enroll]};
 }
-function freeMoney(){plan.cards=[];cardSeq=0;[["plat","me"],["schwab","me"],["gold","me"],["csr","me"]].forEach(([c,o])=>{addCard(c);plan.cards[plan.cards.length-1].owner=o});renderCards();recalcCards();
+function pressPreset(id){["cardFree","cardExample"].forEach(b=>{const e=$("#"+b);if(e)e.setAttribute("aria-pressed",String(b===id))})}
+function freeMoney(){plan.cards=[];cardSeq=0;[["plat","me"],["schwab","me"],["gold","me"],["csr","me"]].forEach(([c,o])=>{addCard(c);plan.cards[plan.cards.length-1].owner=o});renderCards();recalcCards();pressPreset("cardFree");
   const c=LAST.cards;flags("#bc-flags",[["good",`<b>Free money: ${fmt(c.food/12)} a month for food and shopping.</b> One service member, single, with a Platinum, a Schwab Platinum, a Gold and a Sapphire Reserve, fees waived on active duty, carries ${fmt(c.food)} a year in Uber Eats, Resy, dining and lululemon credits. Order dinner on Uber Eats, book date night through Resy, buy workout clothes at lululemon, and that part of your budget is covered before your paycheck is touched.`],...$$("#bc-flags .flag").map(e=>[e.classList[1],e.firstChild.innerHTML])]);
   $("#bc-food").closest(".readout").scrollIntoView({behavior:"smooth",block:"center"})}
-function exampleHousehold(){plan.cards=[];cardSeq=0;[["plat","me"],["schwab","me"],["gold","me"],["csr","me"],["aspire","me"],["deltares","me"],["plat","spouse"],["schwab","spouse"],["gold","spouse"],["csr","spouse"],["brilliant","spouse"],["united","spouse"],["bcp","spouse"]].forEach(([c,o])=>{addCard(c);plan.cards[plan.cards.length-1].owner=o});renderCards();recalcCards();
+function exampleHousehold(){plan.cards=[];cardSeq=0;[["plat","me"],["schwab","me"],["gold","me"],["csr","me"],["aspire","me"],["deltares","me"],["plat","spouse"],["schwab","spouse"],["gold","spouse"],["csr","spouse"],["brilliant","spouse"],["united","spouse"],["bcp","spouse"]].forEach(([c,o])=>{addCard(c);plan.cards[plan.cards.length-1].owner=o});renderCards();recalcCards();pressPreset("cardExample");
   flags("#bc-flags",[["info","Illustrative household: a service member and spouse with 13 cards between them: a Platinum, Schwab Platinum, Gold and Sapphire Reserve each, plus Aspire and Delta Reserve for one and Brilliant, United Explorer and Blue Cash Preferred for the other. Not a recommendation: issuers limit how many new cards you can open, and every card is one more statement to manage."],...$$("#bc-flags .flag").map(e=>[e.classList[1],e.firstChild.innerHTML])])}
 
 /* ===== value a redemption ===== */
@@ -229,9 +231,9 @@ function initBriefing(){
   const find=q=>{q=q.trim().toLowerCase();if(!q)return null;return CARDS.find(c=>c.name.toLowerCase()===q)||CARDS.find(c=>c.name.toLowerCase().includes(q))||null};
   const add=()=>{const c=find($("#cardSearch").value);if(c){addCard(c.id);$("#cardSearch").value=""}else if($("#cardSearch").value.trim()){flags("#bc-flags",[["info","That card isn't in the list yet. The list covers the premium Amex, Chase, Capital One and Citi cards with recurring credits."]]);show($("#calcOut"),true)}$("#cardSearch").focus()};
   $("#cardAdd").addEventListener("click",add);$("#cardSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();add()}});
-  $("#cardExample").addEventListener("click",exampleHousehold);$("#cardFree").addEventListener("click",freeMoney);
+  $("#cardExample").addEventListener("click",exampleHousehold);$("#cardsMore").addEventListener("click",()=>{const b=$("#cardsList");if(b.dataset.all)delete b.dataset.all;else b.dataset.all="1";renderCards()});$("#cardFree").addEventListener("click",freeMoney);
   $("#cardsList").addEventListener("change",onCardField);
-  $("#cardsList").addEventListener("click",e=>{const rm=e.target.closest("[data-ccrm]");if(rm){plan.cards.splice(+rm.dataset.ccrm,1);renderCards();recalcCards()}});
+  $("#cardsList").addEventListener("click",e=>{const rm=e.target.closest("[data-ccrm]");if(rm){pressPreset(null);plan.cards.splice(+rm.dataset.ccrm,1);renderCards();recalcCards()}});
   $("#bc-nowaiver").addEventListener("change",recalcCards);
   egg.init();
 }

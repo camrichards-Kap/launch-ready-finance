@@ -350,6 +350,47 @@ body.zooming{overflow:hidden}
 .chip select{width:auto;padding:3px 24px 3px 8px;font-size:.82rem;border-radius:99px}
 .chip button{background:none;border:0;color:var(--ink-3);cursor:pointer;font-size:1rem;line-height:1;padding:2px 4px}
 .chip button:hover{color:var(--bad)}
+#bcalc .result{gap:16px}
+#cardsList:empty{display:none}
+.readout.bc-ghost{margin-top:0}
+#bcalc .grid3{align-items:stretch}
+#bcalc .readout .v{font-size:1.6rem}
+.readout.bc-lead{border-color:var(--line-2);background:var(--bg-2);box-shadow:inset 3px 0 0 var(--accent)}
+@media (min-width:861px){#bcalc .grid3 .readout .k{min-height:2.9em}}
+#bcalc .bc-actions .btn{font-size:.875rem}
+#bcalc .bc-actions .btn[aria-pressed=true]{border-color:var(--accent);color:var(--ink);background:var(--accent-bg)}
+.bc-yours{display:flex;flex-direction:column;gap:8px}
+#cardsList .chip select{border:0;background-color:transparent;color:var(--ink-2);min-width:88px;font-size:.875rem}
+#bcalc .readout.bc-lead .v{font-size:2.5rem;color:var(--accent)}
+.readout.bc-ghost{margin-top:8px;max-width:520px}
+#bcalc .readout.bc-ghost .v{color:var(--ink-3)}
+.readout.bc-ghost .s{font-size:.94rem}
+#bcalc .bc-actions .btn{min-height:44px}
+.bc-more{display:none}
+#bcalc .flags{gap:6px}
+#bcalc .flag{background:none;padding:2px 0;font-size:.94rem;color:var(--ink-2)}
+#bcalc .flag b{color:var(--ink)}
+table.t.bc{min-width:0;font-size:.94rem}
+table.t.bc tbody th{font-weight:600}
+table.t.bc .bc-by{display:block;margin-top:4px;font-weight:400;font-size:.875rem;line-height:1.4;color:var(--ink-2)}
+table.t.bc td.n{width:1%;padding-left:8px}
+table.t.bc tfoot th,table.t.bc tfoot td{background:var(--bg-2);border-top:1px solid var(--line-2);border-bottom:0}
+table.t.bc tfoot td.n{font-weight:500;color:var(--ink)}
+table.t.bc tfoot tr:first-child td.n:nth-child(2){color:var(--accent)}
+table.t.bc thead th{font-size:.75rem}
+#cardsMore{font-size:.875rem;color:var(--accent)}
+@media (max-width:560px){table.t.bc th,table.t.bc td{padding:10px 10px}table.t.bc td.n{font-size:.88rem}
+  #cardsList.chips{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+  #cardsList .chip{border-radius:var(--r-sm);padding:4px 6px 4px 12px}
+  #cardsList .chip>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #cardsList .chip button{min-width:40px;min-height:40px}
+  #cardsList .chip select{min-height:40px}
+  #cardsList.clip .chip:nth-child(n+5){display:none}
+  .bc-more{display:inline-flex;align-self:flex-start;min-height:40px}
+  #bcalc .bc-actions{display:flex;flex-wrap:wrap;gap:8px}
+  #bcalc .bc-actions .field{flex:1 1 calc(100% - 90px)!important;min-width:0!important}
+  #bcalc .bc-actions #cardFree,#bcalc .bc-actions #cardExample{flex:1 1 calc(50% - 4px)}
+  #bcalc .readout.bc-lead .v{font-size:2.2rem}}
 .callout-mini{padding:12px 16px;border-radius:var(--r);background:var(--accent-bg);color:var(--ink-2);font-size:.92rem;max-width:72ch}
 .callout-mini b{color:var(--ink)}
 .brief .head .eyebrow{color:var(--warn)}

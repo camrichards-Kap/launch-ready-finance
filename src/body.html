@@ -845,19 +845,20 @@ M0 296 C60 288 120 300 180 292 C240 286 300 298 360 292 C420 288 480 300 540 292
     <p class="muted" style="max-width:66ch">Add the cards your household holds. The running total shows the everyday credits (Uber, lululemon, Resy, travel) you could be putting toward costs you already pay each month.</p>
     <div class="panel" data-sec="briefing">
       <div class="panel-in one">
-        <div class="actions">
+        <div class="actions bc-actions">
           <label class="field" style="flex-direction:row;align-items:center;gap:8px;flex:1;min-width:220px"><span class="sr" id="l-cardsearch">Find a card</span><input type="text" id="cardSearch" placeholder="Type a card: Platinum, Gold, Sapphire, Aspire…" list="cardList" aria-labelledby="l-cardsearch"><datalist id="cardList"></datalist></label>
-          <button class="btn sm primary" id="cardAdd" type="button">Add</button><button class="btn sm" id="cardFree" type="button">Free money button</button><button class="btn sm ghost" id="cardExample" type="button">Example household</button>
+          <button class="btn sm primary" id="cardAdd" type="button">Add</button><button class="btn sm" id="cardFree" type="button" aria-pressed="false">Free money button</button><button class="btn sm" id="cardExample" type="button" aria-pressed="false">Example household</button>
         </div>
-        <div id="cardsList" class="chips"></div>
-        <p class="hint" id="cards-empty">Add a card once per separate account; two people with their own Platinums means two Platinums. Authorized-user cards share the main account's credits, so leave them out.</p>
+        <div class="readout bc-lead bc-ghost" id="cards-empty"><div class="k">Food and shopping money, per month</div><div class="v">$0</div><div class="s">Add your first card, or tap Free money to see a single member's four-card setup. Add each separate account once; authorized-user cards share the main account's credits, so leave them out.</div></div>
         <div class="result" id="calcOut" hidden>
           <div class="grid3">
-            <div class="readout"><div class="k">Food and shopping money, per month</div><div class="v" id="bc-food">—</div><div class="s" id="bc-foodsub">Uber Eats, Resy, dining and lululemon credits</div></div>
+            <div class="readout bc-lead"><div class="k">Food and shopping money, per month</div><div class="v" id="bc-food">—</div><div class="s" id="bc-foodsub">Uber Eats, Resy, dining and lululemon credits</div></div>
             <div class="readout"><div class="k">All everyday credits, per month</div><div class="v" id="bc-month">—</div><div class="s">adds travel credits · <span id="bc-year">—</span> a year in all credits<span id="bc-yearsub" hidden></span></div></div>
             <div class="readout"><div class="k">Annual fees</div><div class="v" id="bc-fees">—</div><div class="s" id="bc-feesub"></div></div>
           </div>
-          <div class="tbl"><table class="t cmp" id="bc-table"></table></div>
+          <div class="bc-yours"><div id="cardsList" class="chips"></div>
+          <button class="btn sm ghost bc-more" id="cardsMore" type="button" aria-expanded="false" aria-controls="cardsList" hidden>Show all cards</button></div>
+          <div class="tbl"><table class="t cmp bc" id="bc-table"></table></div>
           <div class="flags" id="bc-flags"></div>
           <details class="more"><summary>Everything else these cards include</summary><div id="bc-other" class="bcat-d bc-other" style="margin-top:8px"></div></details>
           <label class="check" style="margin-top:4px"><input type="checkbox" id="bc-nowaiver" data-k="q.noWaiver"> <span>Count annual fees (not on active duty, or the issuer hasn't waived them)</span></label>
