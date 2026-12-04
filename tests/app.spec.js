@@ -229,6 +229,43 @@ test("privacy: no storage, cookies or network after a full run-through", async (
   expect(errors).toEqual([]);
 });
 
+/* Card-credit figures re-checked 3 Dec 2026 (see the "Credit card benefits" SOURCES row). */
+test("card guide: credit figures from the 3 Dec 2026 review", async ({ page }) => {
+  await open(page, "briefing");
+  const c = await page.evaluate(() => Object.fromEntries(CARDS.map(c => [c.id, {
+    fee: c.fee, notes: c.notes || "", st: c.st || "o", src: c.src,
+    ben: Object.fromEntries(c.ben.map(b => [b.id, b])) }])));
+  expect(await page.evaluate("BEN_VERIFIED")).toBe("3 Dec 2026");
+  // Corrections
+  expect(c.surpass.fee).toBe(150);
+  expect(c.surpass.notes).not.toMatch(/\$0 the first year/);
+  expect(c.schwab.ben.apprec.note).toMatch(/\$100 .*\$250,000.*\$200 at \$1 million.*\$1,000 at \$10 million/);
+  expect(c.schwab.ben.cash.note).toMatch(/0\.8 cents/);
+  expect(c.bcp.ben.disney).toMatchObject({ name: "Disney Streaming Credit", amt: 120, per: "m" });
+  expect(c.vx.notes).toMatch(/Priority Pass guests cost \$35/);
+  expect(c.plat.notes).toMatch(/Airbnb Experiences credit of up to \$250/);
+  // Additions
+  expect(c.gold.ben.thc.name).toMatch(/up to \$100 per stay/);
+  expect(c.aspire.ben.prop.name).toMatch(/Waldorf Astoria \/ Conrad.*\$100/);
+  expect(c.brilliant.ben.prop.name).toMatch(/Ritz-Carlton \/ St\. Regis.*\$100/);
+  expect(c.deltares.ben.lounge.note).toMatch(/Unlimited Sky Club visits after \$75,000/);
+  expect(c.csp.notes).toMatch(/Apple TV .*31 Dec 2026/);
+  expect(c.vx.ben.pc.name).toMatch(/Premier Collection.*\$100/);
+  expect(c.united).toMatchObject({ fee: 150, st: "o" });
+  expect(c.united.src).toContain("creditcards.chase.com");
+  expect(c.united.ben.jsx).toMatchObject({ amt: 100, per: "a" });
+  expect(c.united.ben.ge).toMatchObject({ amt: 120, per: "y4" });
+  // Unchanged amounts that the review confirmed
+  for (const [card, id, amt] of [["plat", "hotel", 600], ["plat", "uber", 200], ["plat", "ent", 300], ["plat", "resy", 400],
+    ["gold", "dining", 120], ["gold", "dunkin", 84], ["aspire", "resort", 400], ["csr", "edit", 500], ["csp", "hotel", 100], ["vx", "travel", 300]])
+    expect(c[card].ben[id].amt, `${card}.${id}`).toBe(amt);
+  // The guide renders the new items and the review date
+  await expect(page.locator("#bver")).toHaveText("3 Dec 2026");
+  const guide = await page.locator(".bcat-d").allTextContents();
+  expect(guide.join(" ")).toContain("Disney Streaming Credit");
+  expect(guide.join(" ")).toContain("JSX credit");
+});
+
 test.describe("ship-check hardening", () => {
   const CDN = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
 
