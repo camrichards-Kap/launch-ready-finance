@@ -266,7 +266,7 @@ test("card guide: credit figures from the 3 Dec 2026 review", async ({ page }) =
   expect(guide.join(" ")).toContain("JSX credit");
 });
 
-test("Free money is one single member; Example household is a couple with 14 cards", async ({ page }) => {
+test("Free money is one single member; Example household is a couple with 13 cards", async ({ page }) => {
   const { errors } = await open(page, "briefing");
   const owners = () => page.evaluate("plan.cards.map(h=>h.owner)");
   await page.click("#cardFree");
@@ -277,11 +277,11 @@ test("Free money is one single member; Example household is a couple with 14 car
   await expect(page.locator("#bc-flags")).toContainText("One service member, single");
   await page.click("#cardExample");
   const o = await owners();
-  expect(o.length).toBe(14);
+  expect(o.length).toBe(13);
   expect(o.filter(x => x === "spouse").length).toBe(7);
   c = await page.evaluate("LAST.cards");
-  expect(c.fees).toBe(395);            // Venture X: Capital One applies the SCRA only, no MLA waiver
-  await expect(page.locator("#bc-flags")).toContainText("14 cards between them");
+  expect(c.fees).toBe(0);              // every card in the example is fee-waived on active duty
+  await expect(page.locator("#bc-flags")).toContainText("13 cards between them");
   expect(errors).toEqual([]);
 });
 
