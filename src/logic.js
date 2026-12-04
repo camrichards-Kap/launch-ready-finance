@@ -7,6 +7,7 @@ const DEF = {
   h:{mha:"",escrow:"yes",value:"",balance:"",rentOut:"",mgmt:"10",lease:"",futUtil:"",futRins:"",baseUtil:"yes",rent:"",rentOther:"",price:"",rate:"",down:"0",loan:"va1",ptax:"",hins:"",hoa:"",flood:"",maint:"1",years:"3",app:"3",rentg:"3",close:"3",sell:"7",ret:"4",cash:"",baseAvail:"",stay:""},
   m:{miles:"",type:"pds",povs:"1",quarters:"no",d12:"0",du:"0"},
   t:{years:"20",ret:"5",bal:"",delay:"5",promo:"typical"},
+  r:{amt:"250",spouse:false,years:"20",ret:"5",bal:"",delay:"5"},
   o:{entry:"",horizon:"10",raise:"0",bahg:"0",path:"typical",promo:{}},
   e:{cur:"",ess:"",months:"3"},
   x:{bal:"",apr:"",pay:"",extra:""},
@@ -302,7 +303,7 @@ function recalc(){
   const bud=calcBudget(pay,hh);LAST.bud=bud;calcFocus(pay,hh,bud);calcPayoff();
   LAST.cur=calcCurrent(pay,hh,bud);LAST.sell=calcSell();
   LAST.rent=calcRentRange(pay,hh,bud);LAST.cmp=calcCompare();LAST.rb=calcRentBuy();LAST.fit=calcFit(LAST.cmp);
-  LAST.move=calcMove();LAST.ef=calcEf(hh,bud);LAST.tsp=calcTsp();retFlags(pay);calcValue();calcOutlook();
+  LAST.move=calcMove();LAST.ef=calcEf(hh,bud);LAST.tsp=calcTsp();retFlags(pay);LAST.roth=calcRoth(pay,hh);calcValue();calcOutlook();
   if(!$('[data-page="summary"]').hidden)renderSummary();
   updateSaveButtons();
 }
@@ -687,6 +688,35 @@ function calcTsp(){
   lineChart("#t-chart",[{name:"Start now",color:"#5fd6e4",pts:a.pts},{name:`Wait ${dl} yrs`,color:"#7487a3",pts:b.pts}],"TSP balance by year");
   return {pc,Y,ret,a,b,dl};
 }
+/* ===== Roth IRA ===== */
+function rothModel(mo,years,ret,delay,bal0){
+  const r=Math.pow(1+ret/100,1/12)-1;let bal=bal0,own=0;const pts=[[0,bal]];
+  for(let m=1;m<=years*12;m++){const c=m>delay*12?mo:0;bal=bal*(1+r)+c;own+=c;if(m%12===0)pts.push([m/12,bal])}
+  return {bal,own,growth:bal-own-bal0,pts};
+}
+function rothMagi(pay,hh){return pay.annualTaxable+hh.rows.reduce((t,r)=>t+(r.taxableAnnual||(r.takeOnly||0)*12),0)}
+function calcRoth(pay,hh){
+  const R=plan.r,cap=RATES.iraLimit/12,per=Math.min(cap,Math.max(0,n(R.amt))),people=R.spouse?2:1,mo=per*people;
+  const Y=Math.max(1,Math.min(45,Math.round(n(R.years)||20))),ret=Math.min(12,Math.max(0,n(R.ret))),dl=Math.min(n(R.delay),Y),b0=n(R.bal);
+  const a=rothModel(mo,Y,ret,0,b0),b=rothModel(mo,Y,ret,dl,b0);
+  const filing=plan.p.filing,magi=rothMagi(pay,hh),[lo,hi]=RATES.rothPhase[filing],comp=pay.base*12+pay.oTax*12,spouseComp=hh.rows.filter(r=>/^spouse/.test(r.cat)).reduce((t,r)=>t+(r.taxableAnnual||(r.takeOnly||0)*12),0);
+  $("#ira-who").textContent=people>1?"for you and your spouse":"for you";
+  $("#ira-k").textContent=`Projected balance in ${Y} years`;$("#ira-v").textContent=fmt(a.bal);
+  $("#ira-s").textContent=mo?`${fmt(a.own+b0)} of it is money you put in, which you can take out any time. Waiting ${dl} years to start: ${fmt(b.bal)}.`:"Enter a monthly amount to see a projection.";
+  $("#ira-ledger").innerHTML=ledgerRows([{l:"Your contributions",s:`${fmt(mo)} a month${people>1?" for two accounts":""}${n(R.amt)>cap?`, capped at ${fmt(cap)} each`:""}`,v:a.own,d:0},{l:"Investment growth",s:"tax-free once qualified",v:a.growth,d:0},...(b0?[{l:"Starting balance",v:b0,d:0}]:[]),{l:"Projected balance",v:a.bal,d:0,total:true},{l:`Cost of waiting ${dl} years`,v:-(a.bal-b.bal),d:0}]);
+  lineChart("#ira-chart",[{name:"Start now",color:"#5fd6e4",pts:a.pts},{name:`Wait ${dl} yrs`,color:"#7487a3",pts:b.pts}],"Roth IRA balance by year");
+  const f=[],yr=per*12;let elig="full";
+  if(magi>=hi){elig="none";f.push(["bad",`Your estimated modified AGI (about ${fmt(magi,0)}) is above the ${fmt(hi,0)} limit for ${FILING_LABEL[filing]}, so a direct Roth IRA contribution isn't allowed. Ask a tax professional about your options.`])}
+  else if(magi>lo){elig="part";f.push(["warn",`Your estimated modified AGI (about ${fmt(magi,0)}) is in the ${fmt(lo,0)}–${fmt(hi,0)} phase-out, so your limit is reduced. The worksheet in IRS Pub. 590-A gives the exact amount.`])}
+  else f.push(["good",`Your estimated modified AGI is about ${fmt(magi,0)}, under the ${fmt(lo,0)} limit, so you can contribute the full ${fmt(RATES.iraLimit,0)}${people>1?" each":""}. Tax-free BAH and BAS don't count.`]);
+  if(yr>0&&comp<yr*(people>1&&!spouseComp?2:1)&&elig!=="none")f.push(["warn",`Contributions can't be more than your taxable pay for the year (about ${fmt(comp,0)}). Tax-free combat pay counts toward it.`]);
+  if(people>1&&filing!=="mfj")f.push(["warn","A spouse without their own pay can only contribute from yours if you file jointly."]);
+  const sv=RATES.saver[filing],rate=magi<=sv[0]?50:magi<=sv[1]?20:magi<=sv[2]?10:0;
+  if(rate&&yr>0)f.push(["info",`You may also qualify for the Saver's Credit: ${rate}% of up to $2,000 a person in retirement contributions (TSP included) comes back as a tax credit. Students and dependents don't qualify.`]);
+  if(plan.q.retire==="none"||pay.tspPct<5)f.push(["info","Get the full TSP match first: 5% of basic pay in myPay. Then add a Roth IRA."]);
+  flags("#ira-flags",f);
+  return {mo,per,people,Y,ret,dl,a,b,magi,elig,rate};
+}
 function retFlags(pay){
   const q=plan.q.retire,f=[];
   if(q==="none")f.push(["info","<b>To start:</b> sign in to myPay, choose Thrift Savings Plan, and set at least 5% of basic pay, Roth or traditional. It takes effect within a pay period or two."]);
@@ -726,26 +756,33 @@ function anyTouched(){return Object.keys(touched).length>0||plan.cards.length>0|
 function buildSummary(){
   const pay=LAST.pay,hh=LAST.hh,bud=LAST.bud,q=plan.q,today=new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
   const name=(plan.meta.name||"").trim();
-  const S={title:"Financial Plan Summary",meta:`${name?`Prepared for ${name} · `:""}${today} · 2026 rates reviewed ${RATES.reviewed}`,sections:[],sources:new Set(["pay"])};
+  const rv=new Date();rv.setMonth(rv.getMonth()+6);const review=rv.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+  const S={title:"Financial Plan Summary",meta:`${name?`Prepared for ${name} · `:""}${today} · Review by ${review} · 2026 rates reviewed ${RATES.reviewed}`,review,sections:[],sources:new Set(["pay"])};
   const g=plan.p.grade,r=RANK[g],sit=q.housing,budgetOn=touched.budget&&bud.entered,planVis=!$('[data-page="housing"] [data-mod="plan"]').hidden;
   const debts=["student","auto","card","other"].filter(t=>q["d_"+t]);const E=LAST.ef&&LAST.ef.ess?LAST.ef:null;
-  const efStatus=E?(E.gap<=0?`${E.cov.toFixed(1)} months covered`:E.cur?`${fmt(E.cur)} of ${fmt(E.target)}`:`target ${fmt(E.target)}`):(q.efund==="none"?"not started":"not set");
+  const efStatus=E?(E.gap<=0?`${E.cov.toFixed(1)} months covered`:E.cur?`${fmt(E.cur)} of ${fmt(E.target)}`:fmt(E.target)):(q.efund==="none"?"not started":"not set");
   /* --- 1. At a glance --- */
   const glance=[{l:"Your take-home pay",v:hh.primTake,s:`${r.abbr}, ${g} · ${mhaName(plan.p.mha)}`},
     {l:"Household take-home",v:hh.hhTake,s:plan.inc.length?`${plan.inc.length} other source${plan.inc.length>1?"s":""}`:"just your pay"},
     {l:"Left each month",v:budgetOn?bud.left:"not budgeted",s:budgetOn?`${fmt(bud.spend+bud.sav)} planned`:"fill in the budget"},
     {l:"Saving incl. TSP",v:budgetOn?pct(bud.savingsRate):`${pay.tspPct}% TSP`,s:budgetOn?`${fmt(bud.sav+pay.tsp)} a month`:"of basic pay"},
     {l:"Housing share",v:LAST.cur&&LAST.cur.total?pct(LAST.cur.share):budgetOn&&bud.hsg?pct(bud.hsg/bud.income):"—",s:"of household take-home"},
-    {l:"Emergency fund",v:efStatus,s:E?`${E.months}-month target`:""}];
+    {l:"Emergency fund",v:efStatus,s:E?(E.gap>0&&!E.cur?`target for ${E.months} months; not started`:`${E.months}-month target`):""}];
   S.sections.push({type:"glance",title:"At a glance",tiles:glance,note:touched.pay?"":"Rank and pay weren't entered; estimates use O-1, under 2 years, Colorado Springs. Enter yours on the Income page."});
   /* --- 2. Money map --- */
-  const mm=[{h:"Coming in"},{l:"Military pay, 1st of the month",v:hh.primTake/2},{l:"Military pay, 15th",v:hh.primTake/2},
+  const mm=[{h:"Coming in"},{l:"Military pay, 1st of the month",v:Math.round(hh.primTake/2)},{l:"Military pay, 15th",v:Math.round(hh.primTake)-Math.round(hh.primTake/2)},
     ...hh.rows.map(x=>({l:x.label,s:x.pattern==="steady"?"":x.pattern==="var"?"varies":"temporary",v:x.take})),{l:"Household take-home",v:hh.hhTake,total:true}];
   if(budgetOn){mm.push({h:"Going out (your plan)"});BFIELDS.forEach(([gname],i)=>{if(bud.tot[i])mm.push({l:gname,v:bud.tot[i]})});mm.push({l:"Left each month",v:bud.left,total:true})}
   const auto=[{l:`TSP ${pay.tspPct}% ${plan.p.tsptype==="roth"?"Roth":"traditional"} (from basic pay, set in myPay)`,v:pay.tsp}];
   if(bv("efund"))auto.push({l:"Transfer to emergency savings, day after payday",v:bv("efund")});if(bv("save"))auto.push({l:"Transfer to other saving or investing",v:bv("save")});
   if(bv("rent"))auto.push({l:sit==="own"?"Mortgage payment":sit==="gov"?"Housing allotment":"Rent",v:bv("rent")});
-  S.sections.push({type:"rows",title:"Monthly money map",rows:mm,after:{title:"Set these to run automatically",rows:auto}});
+  S.sections.push({type:"rows",title:"Monthly money map",page:true,rows:mm,after:{title:"Set these to run automatically",rows:auto}});
+  /* --- who pays what (page 2) --- */
+  const BILL_KEYS=["rent","util","homeins","carpay","autoins","phone","subs","otherins","child","cards","student","loans"],cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+  let bills=budgetOn?BILL_KEYS.filter(k=>keyOn(k)&&bv(k)).map(k=>({l:k==="rent"?$('[data-bk="rent"] label').textContent:cap(BLAB[k]),v:bv(k)})):[];
+  if(!bills.length)bills=["Rent or mortgage","Utilities","Car payment","Car insurance","Phone","Credit cards"].map(l=>({l,v:""}));
+  bills.push({l:"",v:""},{l:"",v:""});
+  S.sections.push({type:"bills",title:"Who pays what",note:"Fill in the blanks together. Write only the last 4 digits of an account; never full account numbers, passwords or Social Security numbers.",bills});
   /* --- 3. Next steps (checkboxes) --- */
   const steps=[];const add=(t,done=false)=>{if(!steps.some(s=>s.t===t))steps.push({t,done})};
   if(pay.tspPct<5)add("Raise your TSP contribution to at least 5% in myPay.");
@@ -761,9 +798,22 @@ function buildSummary(){
   if(sit&&sit!=="family"&&sit!=="own"&&!bv("homeins"))add("Get a renters insurance quote.");
   if(planVis&&touched.hplan&&LAST.rent&&LAST.rent.low>0)add(`Keep rent at the new location at or under ${fmt(Math.floor(LAST.rent.low/10)*10)} a month.`);
   if(touched.move||q.stage==="orders"||q.stage==="assigned")add("Set aside cash for moving costs that come before reimbursement.");
-  if(LAST.cards&&plan.cards.length)add("Enroll the card credits you'd use (Uber, Resy, lululemon, travel) and set monthly and quarterly reminders.");
+  if(LAST.cards&&plan.cards.length)add("Enroll the card credits you'd use, then tick them off on the card checklist each month.");
+  if(touched.roth&&LAST.roth&&LAST.roth.mo&&LAST.roth.elig!=="none")add(`Open a Roth IRA at a low-cost brokerage and set a ${fmt(LAST.roth.per)} monthly transfer${LAST.roth.people>1?" for each of you":""}.`);
+  if(q.d_auto)add("Before your next car: compare the APR with a credit union and turn down add-ons you don't need.");
   LISTS.setup.items.forEach(([t],i)=>{if(i===2&&pay.tspPct>=5)return;if(steps.length<12)add(t+".")});
-  S.sections.push({type:"steps",title:"Next steps",steps});
+  S.sections.push({type:"steps",title:"Do these next",steps:steps.slice(0,6)});
+  /* --- key dates + free help (page 1) --- */
+  const married=plan.p.filing==="mfj"||hh.spouseRows.length>0,kids=n(plan.p.kids),moving=planMoveEffective()||q.housing==="move"||q.stage==="orders"||q.stage==="assigned";
+  const CL=LAST.cards&&plan.cards.length?cardChecklist():null;
+  const dates=[["1st and 15th","Payday. Check your LES in myPay; automatic transfers run the day after."]];
+  if(CL){dates.push(["Every month","Use this month's card credits before they reset (card checklist page)."]);if(CL.rows.some(r=>r.per==="q"))dates.push(["Jan, Apr, Jul, Oct","Quarterly card credits start over."])}
+  if(touched.roth&&LAST.roth&&LAST.roth.mo)dates.push(["Tax day, April 2027","Last day for 2026 Roth IRA contributions (later if you serve in a combat zone)."]);
+  if(moving){dates.push(["Before you sign a lease","Ask for a military clause. The SCRA lets you end a lease when you get PCS orders."],["When you arrive","File your travel voucher right away; most moving money is paid after it's processed."]);S.sources.add("housing")}
+  if(kids||plan.p.deps==="1")dates.push(["Within 90 days of a birth","Add the baby to DEERS and TRICARE, then update SGLI beneficiaries."]);
+  dates.push(["Once a year","Check your free credit reports at annualcreditreport.com, and your SGLI and TSP beneficiaries."],[S.review,"Review this plan, or sooner after a PCS, promotion, marriage or new child."]);
+  S.sections.push({type:"dates",title:"Key dates",dates});
+  S.sections.push({type:"rows",title:"Free help",cols:true,rows:[{l:"Personal Financial Counselor",s:"Free, at your installation's family readiness center",v:"Phone: __________"},{l:"Military OneSource financial counseling",s:"Free and confidential; nothing to buy",v:"800-342-9647"},{l:"Emergency loans and grants",s:"AER (Army) · NMCRS (Navy, Marine Corps) · AFAS (Air and Space Forces) · CGMA (Coast Guard)",v:"Interest-free"},{l:"Legal assistance",s:"Wills, powers of attorney, SCRA letters",v:"Free, base legal office"}]});S.sources.add("print");
   /* --- 4. Questions for finance / counselor --- */
   const ask=[];
   if(!touched.pay||plan.p.mha==="CO046")ask.push("Finance: is my current duty location my permanent duty station for BAH, and are my training orders PCS or TDY?");
@@ -774,8 +824,15 @@ function buildSummary(){
   if(sit==="own"&&planMoveEffective())ask.push("Personal Financial Counselor: sell or rent out the house when we PCS?");
   if(LAST.cards&&plan.cards.length)ask.push("Card issuers: is the annual fee on each account waived under the MLA or SCRA? Please confirm in writing.");
   ask.push("Personal Financial Counselor (free, M&FRC): walk through this plan with me.");
+  /* --- page 3: if you're away --- */
+  const away=[["Will signed and stored","kept at ________"],["Special power of attorney for whoever handles the bills","expires ________"],["SGLI beneficiaries checked in milConnect","date ________"],["TSP beneficiaries checked (separate from SGLI)","date ________"]];
+  if(married||kids)away.push(["DEERS and Family SGLI current for your family","date ________"]);
+  if(kids&&(!married||hh.rows.some(x=>x.cat==="spouseMil")))away.push(["Family care plan on file with your unit","date ________"]);
+  away.push(["Someone you trust knows where every account is (bank, TSP, cards), with no passwords written down",""],["Every bill on autopay or allotment, or assigned to someone (see Who pays what)",""],["Before a deployment: ask finance about the Savings Deposit Program and combat zone tax rules",""]);
+  S.sections.push({type:"checks",title:"If you're away or something happens",page:true,checks:away});
   S.sections.push({type:"bullets",title:"Questions to bring",bullets:ask});
   S.sections.push({type:"notes",title:"Decisions and notes"});
+  if(CL&&(CL.rows.length||CL.yearly.length)){S.sections.push({type:"grid",title:"Card credits checklist",page:true,note:"Tick each box once you've used that credit. Credits don't roll over. * = enroll first.",rows:CL.rows,yearly:CL.yearly});S.sources.add("briefing")}
   /* --- details --- */
   const prof=[["Rank",`${r.name} (${r.abbr}), ${g}`],["Years of service",yosLabel(plan.p.yos)],["Duty station",mhaName(plan.p.mha)],["Dependents",plan.p.deps==="1"?"Yes":"No"],["Tax filing status",{single:"Single",mfj:"Married filing jointly",hoh:"Head of household"}[plan.p.filing]]];
   if(sit)prof.push(["Housing situation",SIT_LABEL[sit]+(planMoveEffective()&&sit!=="move"?"; planning a move":"")]);if(q.stage)prof.push(["Next assignment",STAGE_LABEL[q.stage]]);if(plan.p.stateCode)prof.push(["State of legal residence",`${plan.p.stateCode}${n(plan.p.state)?`, about ${plan.p.state}% state tax estimated`:", no state tax on active-duty pay"}`]);else if(n(plan.p.state))prof.push(["State tax rate entered",plan.p.state+"%"]);if(n(plan.p.kids))prof.push(["Children under 17",plan.p.kids]);
@@ -799,6 +856,7 @@ function buildSummary(){
   if(touched.move&&LAST.move.mi){const M=LAST.move;S.sections.push({type:"rows",title:"Moving (PCS) estimate",detail:true,rows:[{l:"Dislocation Allowance",s:M.why,v:M.dla},{l:"Mileage",v:M.malt},{l:"Per diem",v:M.pd},{l:"Estimated reimbursement",v:M.total,total:true}],bullets:["Most moving money is paid after you file your voucher; plan cash for deposits, travel and temporary lodging first."]});S.sources.add("move")}
   if(E&&(touched.efund||q.efund))S.sections.push({type:"rows",title:"Emergency fund",detail:true,rows:[{l:"Essential monthly expenses",v:E.ess},{l:`Target (${E.months} months)`,v:E.target},{l:"Saved so far",v:E.cur},{l:"Still to save",v:E.gap},...(E.add?[{l:"Monthly amount",v:E.add},{l:"Time to target",v:E.gap?`${E.mt} months`:"done"}]:[])]});
   if(touched.tsp||touched.pay||q.retire){const T=LAST.tsp;S.sections.push({type:"rows",title:"Retirement savings (TSP)",detail:true,rows:[{l:"Contribution",v:`${T.pc}% of basic pay (${plan.p.tsptype==="roth"?"Roth":"traditional"})`},{l:`Projected balance in ${T.Y} years`,s:`${T.ret}% return after inflation, today's dollars`,v:T.a.bal},{l:`Cost of waiting ${T.dl} years`,v:-(T.a.bal-T.b.bal)}]});S.sources.add("wealth")}
+  if(touched.roth&&LAST.roth&&LAST.roth.mo){const R=LAST.roth;S.sections.push({type:"rows",title:"Roth IRA",detail:true,rows:[{l:"Contribution",v:`${fmt(R.mo)} a month${R.people>1?` (${fmt(R.per)} each, two accounts)`:""}`},{l:`Projected balance in ${R.Y} years`,s:`${R.ret}% return after inflation, today's dollars`,v:R.a.bal},{l:"Of that, money you put in",s:"can be withdrawn any time, tax- and penalty-free",v:R.a.own+n(plan.r.bal)},{l:`Cost of waiting ${R.dl} years`,v:-(R.a.bal-R.b.bal)},{l:"Income check (estimated modified AGI)",s:fmt(R.magi,0),v:{full:"Full contribution allowed",part:"Reduced (phase-out)",none:"Over the limit"}[R.elig]},...(R.rate?[{l:"Saver's Credit, if eligible",v:`${R.rate}% of up to $2,000 each`}]:[])]});S.sources.add("wealth")}
   if(touched.outlook&&LAST.outlook){const O=LAST.outlook,pick=[0,Math.min(5,O.H),Math.min(10,O.H),O.H].filter((v,i,a)=>a.indexOf(v)===i);
     S.sections.push({type:"rows",title:"Pay outlook",detail:true,rows:[...pick.map(i=>{const r=O.rows[i];return {l:`${r.year}: ${r.g}, ${yosLabel(Math.floor(r.yos))}`,s:`basic ${fmt(r.base)} + BAH ${fmt(r.bah)} + BAS ${fmt(r.bas)}`,v:r.take}}),...O.ms.map(m=>({l:m.l,v:m.v}))],bullets:[`${n(O.raise)?O.raise+"% annual raises assumed":"In today's dollars"}; promotion timing is a planning estimate.`]})}
   const ins=[];ins.push(pay.sgliAmt?`SGLI life insurance: ${fmt(pay.sgliAmt*1000)} for ${fmt(pay.sgli)}/month. Keep beneficiaries current in milConnect.`:"SGLI declined: no military life insurance in place.");
@@ -814,9 +872,24 @@ function buildSummary(){
     ...((LAST.cur&&LAST.cur.total)||planVis?["Housing costs use the amounts and quotes you entered; insurance prices vary. Growth rates are assumptions, not forecasts."]:[]),
     ...(touched.move?["Moving estimates use 2026 DLA, $0.235/mile and FY2027 standard per diem; temporary lodging, household goods and PPM are not included."]:[]),
     "Generated in your browser and never stored or transmitted. Not an official U.S. Space Force, Department of the Air Force or DoD publication, and not financial, tax or legal advice."];
+  const ORD={"At a glance":0,"Do these next":1,"Key dates":2,"Free help":3,"Monthly money map":4,"Who pays what":5};
+  S.sections=[...S.sections.filter(x=>x.title in ORD).sort((a,b)=>ORD[a.title]-ORD[b.title]),...S.sections.filter(x=>!(x.title in ORD))];
   S.sourceList=SOURCES.filter(s=>S.sources.has(s[6])&&s[5]).map(s=>[s[0],s[2],s[5].replace(/^https?:\/\/(www\.)?/,"")]);
   return S;
 }
+const OWNER_LABEL={me:"Me",spouse:"Spouse",other:"Other"},PERIOD_AMT={"plat:uber":"$15","plat:walmart":"$12.95"},CREDIT_NOTE={"plat:uber":" ($35 in Dec)"},PER_N={m:12,q:4,s:2};
+function cardChecklist(){
+  const seen={},rows=[],yearly=[];
+  plan.cards.forEach(h=>{const d=cardDef(h),base=d.benFrom||d.id,who=OWNER_LABEL[h.owner]||"Me",card=shortName(h);
+    d.ben.forEach(b=>{if(!b.quant)return;if(b.grp&&PERSON_ONCE.has(b.grp)){const k=b.grp+":"+h.owner;if(seen[k])return;seen[k]=true}
+      const credit=b.name+(CREDIT_NOTE[base+":"+b.id]||"")+(b.enroll?" *":""),list=PER_N[b.per]?rows:yearly,same=list.find(r=>r.card===card&&r.credit===credit);
+      if(same){if(!same.whos.includes(who))same.whos.push(who);return}
+      list.push({card,whos:[who],credit,per:b.per,amt:PER_N[b.per]?(PERIOD_AMT[base+":"+b.id]||fmt(b.amt/PER_N[b.per])):b.per==="y4"?`${fmt(b.amt)} every 4 years`:`${fmt(b.amt)} a year`})})});
+  [...rows,...yearly].forEach(r=>{r.n=r.whos.length;r.who=r.n>1?(r.whos.join()==="Me,Spouse"?"Both":r.whos.join(", ")):r.whos[0]});
+  const o={m:0,q:1,s:2};rows.sort((a,b)=>o[a.per]-o[b.per]);
+  return {rows,yearly};
+}
+const MONTHS="JFMAMJJASOND".split(""),PER_WORD={m:"a month",q:"a quarter",s:"each half-year"};
 const val=v=>typeof v==="number"?fmt(v,0):v;
 const CKB={on:"☑",off:"☐"};
 function renderSummary(){
@@ -827,12 +900,18 @@ function renderSummary(){
   let detailOpen=false;
   S.sections.forEach(sec=>{
     if(sec.detail&&!detailOpen){detailOpen=true;h+=`<div class="doc-divider">The details behind the numbers</div>`}
+    const open=`<section${sec.page?' class="pg"':""}><h3>${sec.title}</h3>${sec.note?`<p class="fine">${esc(sec.note)}</p>`:""}`;
+    if(sec.type==="dates"){h+=`${open}<table class="dates">${sec.dates.map(([w,t])=>`<tr><td class="when">${esc(w)}</td><td class="t">${esc(t)}</td></tr>`).join("")}</table></section>`;return}
+    if(sec.type==="bills"){h+=`${open}<div class="wide"><table class="bills"><thead><tr><th>Bill</th><th class="n">Amount</th><th>Due day</th><th>Paid by</th><th>How: auto, allotment or by hand</th><th>Last 4</th></tr></thead><tbody>${sec.bills.map(b=>`<tr><td>${esc(b.l)}</td><td class="n">${b.v===""?"":esc(fmt(b.v))}</td><td></td><td></td><td></td><td></td></tr>`).join("")}</tbody></table></div></section>`;return}
+    if(sec.type==="checks"){h+=`${open}<table class="todo">${sec.checks.map(([t,f])=>`<tr><td class="ck">${CKB.off}</td><td>${esc(t)}</td><td class="by">${esc(f)}</td></tr>`).join("")}</table></section>`;return}
+    if(sec.type==="grid"){h+=`${open}${sec.rows.length?`<div class="wide"><table class="cgrid"><thead><tr><th>Card</th><th>Credit</th><th>Who</th><th class="n">Each</th>${MONTHS.map(m=>`<th class="m">${m}</th>`).join("")}</tr></thead><tbody>${sec.rows.map((r,i,a)=>`${!i||a[i-1].per!==r.per?`<tr class="h"><td colspan="16">${({m:"Monthly",q:"Quarterly",s:"Every 6 months"})[r.per]}</td></tr>`:""}<tr><td>${esc(r.card)}</td><td>${esc(r.credit)}</td><td>${esc(r.who)}</td><td class="n">${esc(r.amt)}</td>${r.per==="m"?MONTHS.map(()=>`<td class="m">${'<i class="bx"></i>'.repeat(r.n)}</td>`).join(""):Array.from({length:PER_N[r.per]},()=>`<td class="m span" colspan="${12/PER_N[r.per]}">${'<i class="bx"></i>'.repeat(r.n)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}${sec.yearly.length?`<p class="sub">Once a year (by calendar year or card anniversary; check your statement)</p><table class="yl">${sec.yearly.map(r=>`<tr><td class="ck">${'<i class="bx"></i>'.repeat(r.n)}</td><td>${esc(r.card)}: ${esc(r.credit)} <small>· ${esc(r.who)}</small></td><td class="n">${esc(r.amt)}</td></tr>`).join("")}</table>`:""}</section>`;return}
+    if(sec.cols){h+=`${open}<div class="help">${sec.rows.map(r=>`<div><b>${esc(r.l)}</b><span class="hv">${esc(val(r.v))}</span><small>${esc(r.s||"")}</small></div>`).join("")}</div></section>`;return}
     if(sec.type==="glance"){h+=`<section><h3>${sec.title}</h3>${sec.note?`<p class="fine">${esc(sec.note)}</p>`:""}<div class="glance">${sec.tiles.map(t=>`<div class="tile"><span class="tk">${esc(t.l)}</span><span class="tv">${esc(val(t.v))}</span><span class="ts">${esc(t.s)}</span></div>`).join("")}</div></section>`;return}
-    if(sec.type==="steps"){h+=`<section><h3>${sec.title}</h3><p class="fine">In priority order. On the printed page, write who's doing each one and by when.</p><table class="todo">${sec.steps.map((s,i)=>`<tr><td class="ck">${i+1}.</td><td>${esc(s.t)}</td><td class="by">by ________</td></tr>`).join("")}</table></section>`;return}
-    if(sec.type==="notes"){h+=`<section><h3>${sec.title}</h3><div class="notes"><div></div><div></div><div></div><div></div></div></section>`;return}
+    if(sec.type==="steps"){h+=`<section><h3>${sec.title}</h3><p class="fine">In priority order. Write who's doing each one and by when.</p><table class="todo">${sec.steps.map((s,i)=>`<tr><td class="ck">${i+1}.</td><td>${esc(s.t)}</td><td class="by">who ______ by ______</td></tr>`).join("")}</table></section>`;return}
+    if(sec.type==="notes"){h+=`<section><h3>${sec.title}</h3><div class="notes"><div></div><div></div><div></div></div></section>`;return}
     if(sec.type==="bullets"){if(!sec.bullets.length)return;h+=`<section><h3>${sec.title}</h3><ul>${sec.bullets.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></section>`;return}
     if(!sec.rows.length&&!(sec.bullets||[]).length)return;
-    h+=`<section><h3>${sec.title}</h3>${sec.note?`<p class="fine">${esc(sec.note)}</p>`:""}${sec.rows.length?rowsHtml(sec.rows):""}${sec.after?`<p class="sub">${esc(sec.after.title)}</p>${rowsHtml(sec.after.rows)}`:""}${sec.bullets&&sec.bullets.length?`<ul>${sec.bullets.map(b=>`<li>${esc(b)}</li>`).join("")}</ul>`:""}</section>`});
+    h+=`${open}${sec.rows.length?rowsHtml(sec.rows):""}${sec.after?`<p class="sub">${esc(sec.after.title)}</p>${rowsHtml(sec.after.rows)}`:""}${sec.bullets&&sec.bullets.length?`<ul>${sec.bullets.map(b=>`<li>${esc(b)}</li>`).join("")}</ul>`:""}</section>`});
   h+=`<section><h3>Assumptions and caveats</h3><ul class="fine">${S.assumptions.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></section>`;
   h+=`<section><h3>Sources</h3><ul class="fine">${S.sourceList.map(([a,b,u])=>`<li>${esc(a)} (${esc(b)}): ${esc(u)}</li>`).join("")}</ul></section>`;
   doc.innerHTML=h;
@@ -842,7 +921,11 @@ function summaryText(){
   const rowsTxt=rows=>rows.map(r=>r.h?`  ${r.h}\n`:`  ${r.l}: ${val(r.v)}${r.s?` (${r.s})`:""}\n`).join("");
   S.sections.forEach(s=>{t+=`\n${s.title.toUpperCase()}\n`;if(s.note)t+=s.note+"\n";
     if(s.type==="glance")t+=s.tiles.map(x=>`  ${x.l}: ${val(x.v)}${x.s?` (${x.s})`:""}\n`).join("");
-    else if(s.type==="steps")t+=s.steps.map((x,i)=>`  ${i+1}. ${x.t}  by ______\n`).join("");
+    else if(s.type==="steps")t+=s.steps.map((x,i)=>`  ${i+1}. ${x.t}  who ______ by ______\n`).join("");
+    else if(s.type==="dates")t+=s.dates.map(([w,x])=>`  ${w}: ${x}\n`).join("");
+    else if(s.type==="bills")t+=s.bills.filter(b=>b.l).map(b=>`  ${b.l}${b.v===""?"":` ${fmt(b.v)}`}: due ____, paid by ______, how ______\n`).join("");
+    else if(s.type==="checks")t+=s.checks.map(([x,f])=>`  [ ] ${x}${f?`  ${f}`:""}\n`).join("");
+    else if(s.type==="grid"){["m","q","s"].forEach(p=>{const r=s.rows.filter(x=>x.per===p);if(r.length)t+=`  ${({m:"Monthly",q:"Quarterly (Jan, Apr, Jul, Oct)",s:"Twice a year (Jan, Jul)"})[p]}\n`+r.map(x=>`    ${"[ ]".repeat(x.n)} ${x.card}: ${x.credit}, ${x.amt} ${PER_WORD[p]} (${x.who})\n`).join("")});if(s.yearly.length)t+="  Once a year\n"+s.yearly.map(x=>`    ${"[ ]".repeat(x.n)} ${x.card}: ${x.credit}, ${x.amt} (${x.who})\n`).join("")}
     else if(s.type==="notes")t+="  ______________________________\n  ______________________________\n";
     else{if(s.rows)t+=rowsTxt(s.rows);if(s.after)t+=`  ${s.after.title}\n`+rowsTxt(s.after.rows);(s.bullets||[]).forEach(b=>t+=`  - ${b}\n`)}});
   t+=`\nASSUMPTIONS\n`+S.assumptions.map(a=>`  - ${a}`).join("\n")+`\n\nSOURCES\n`+S.sourceList.map(([a,b,u])=>`  - ${a} (${b}): ${u}`).join("\n")+"\n";
@@ -850,7 +933,7 @@ function summaryText(){
 }
 function summaryHtmlFile(){
   renderSummary();
-  const css=`body{font:15px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#111;max-width:760px;margin:32px auto;padding:0 20px}h2{font-size:24px;margin:0}h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#1d4f91;border-bottom:1.5px solid #c9d5e6;padding-bottom:4px;margin:22px 0 6px;break-after:avoid}.meta,.fine{color:#4b5563;font-size:12.5px}table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px solid #e3e8f0;vertical-align:top}td:last-child{text-align:right;white-space:nowrap;padding-left:12px;font-variant-numeric:tabular-nums}tr{break-inside:avoid}td.t{white-space:normal;overflow-wrap:anywhere}tr.total td{font-weight:700;border-top:1.5px solid #111;border-bottom:0}tr.h td,tr.h td:last-child{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#4b5563;border-bottom:0;padding-top:12px;text-align:left}small{display:block;color:#6b7280;font-size:12px}ul{padding-left:1.2em}.glance{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{border:1px solid #c9d5e6;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column}.tk{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#4b5563}.tv{font-size:20px;font-weight:700}.ts{font-size:11.5px;color:#4b5563}table.todo td{border-bottom:1px solid #e3e8f0}table.todo td.ck{width:22px;font-size:18px;padding-right:6px}table.todo td.by{text-align:right;color:#6b7280;white-space:nowrap;font-size:12.5px;width:1%}table.todo td:nth-child(2){white-space:normal;text-align:left}.notes div{height:26px;border-bottom:1px solid #9ca3af}.sub{font-weight:600;margin:10px 0 2px;font-size:13px}.doc-divider{margin:26px 0 4px;padding-top:14px;border-top:2px dashed #c9d5e6;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#4b5563}.tip{background:#eef4fb;padding:10px 14px;border-radius:6px;font-size:13px}@media print{.tip{display:none}body{margin:0}.doc-divider{break-before:page}}a{color:#111}`;
+  const css=`body{font:15px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#111;max-width:760px;margin:32px auto;padding:0 20px}h2{font-size:24px;margin:0}h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#1d4f91;border-bottom:1.5px solid #c9d5e6;padding-bottom:4px;margin:22px 0 6px;break-after:avoid}.meta,.fine{color:#4b5563;font-size:12.5px}table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px solid #e3e8f0;vertical-align:top}td:last-child{text-align:right;white-space:nowrap;padding-left:12px;font-variant-numeric:tabular-nums}tr{break-inside:avoid}td.t{white-space:normal;overflow-wrap:anywhere}tr.total td{font-weight:700;border-top:1.5px solid #111;border-bottom:0}tr.h td,tr.h td:last-child{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#4b5563;border-bottom:0;padding-top:12px;text-align:left}small{display:block;color:#6b7280;font-size:12px}ul{padding-left:1.2em}.glance{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{border:1px solid #c9d5e6;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column}.tk{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#4b5563}.tv{font-size:20px;font-weight:700}.ts{font-size:11.5px;color:#4b5563}table.todo td{border-bottom:1px solid #e3e8f0}table.todo td.ck{width:22px;font-size:18px;padding-right:6px}table.todo td.by{text-align:right;color:#6b7280;white-space:nowrap;font-size:12.5px;width:1%}table.todo td:nth-child(2){white-space:normal;text-align:left}.notes div{height:26px;border-bottom:1px solid #9ca3af}.sub{font-weight:600;margin:10px 0 2px;font-size:13px}.doc-divider{margin:26px 0 4px;padding-top:14px;border-top:2px dashed #c9d5e6;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#4b5563}.tip{background:#eef4fb;padding:10px 14px;border-radius:6px;font-size:13px}section.pg{margin-top:26px;padding-top:4px;border-top:2px dashed #c9d5e6}table.dates td.when{width:150px;font-weight:600;white-space:normal;text-align:left;padding-right:12px}table.dates td.t{text-align:left}.wide{overflow-x:auto}table.bills th,table.cgrid th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#4b5563;text-align:left;font-weight:600;padding:4px 6px 4px 0;border-bottom:1.5px solid #9ca3af}table.bills td{height:26px;border-bottom:1px solid #9ca3af;text-align:left;padding-right:6px}table.bills td.n,table.bills th.n{text-align:right}table.cgrid{font-size:12.5px}table.cgrid td{text-align:left;padding:4px 6px 4px 0;white-space:normal}table.cgrid td.n,table.cgrid th.n{text-align:right;white-space:nowrap}table.cgrid .m{text-align:center;width:18px;padding:4px 0;font-size:15px;color:#4b5563}table.cgrid td.span{border-left:1px solid #e3e8f0;border-right:1px solid #e3e8f0}.bx{display:inline-block;width:10px;height:10px;border:1px solid #111;border-radius:2px;margin:0 1px;vertical-align:middle}table.cgrid tr.h td{text-align:left}table.cgrid td.m{white-space:nowrap;padding:4px 2px}table.cgrid td.m .bx{width:8px;height:8px;margin:0 .5px}table.yl td{padding:3px 0;text-align:left;vertical-align:middle}table.yl td.ck{width:1%;white-space:nowrap;padding-right:8px}table.yl td.n{text-align:right;white-space:nowrap}table.yl small{display:inline}table.bills th{padding-right:10px}.help{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}.help div{display:flex;flex-direction:column;border-bottom:1px solid #e3e8f0;padding-bottom:6px}.help .hv{font-variant-numeric:tabular-nums}@media print{.tip{display:none}body{margin:0}.doc-divider,section.pg{break-before:page;border-top:0;margin-top:0}}a{color:#111}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Financial Plan Summary</title><style>${css}</style></head><body><p class="tip">To save as PDF, use your browser's Print command and choose "Save as PDF".</p>${$("#doc").innerHTML}</body></html>`;
 }
 function pdfSafe(s){return String(s).replace(/−/g,"-").replace(/→/g,"->").replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/≥/g,">=").replace(/…/g,"...").replace(/–/g,"-").replace(/·/g,"-")}
@@ -878,9 +961,25 @@ async function buildPdf(){
   let detailOpen=false;
   S.sections.forEach(s=>{
     if(s.detail&&!detailOpen){detailOpen=true;d.addPage();y=M;d.setFont("helvetica","bold");d.setFontSize(9);d.setTextColor(90);d.text("THE DETAILS BEHIND THE NUMBERS",M,y);d.setTextColor(0);y+=4}
+    if(s.page&&!s.detail){d.addPage();y=M-20}
+    const box=(x,yy,w,h)=>{d.setDrawColor(90);d.setLineWidth(.6);d.rect(x,yy,w,h)};
+    if(s.type==="dates"){head(s.title);s.dates.forEach(([w,t])=>{d.setFontSize(9.5);const lines=d.splitTextToSize(pdfSafe(t),CW-130);need(lines.length*12.5+6);d.setFont("helvetica","bold");d.text(d.splitTextToSize(pdfSafe(w),118),M,y);d.setFont("helvetica","normal");lines.forEach((ln,i)=>d.text(ln,M+130,y+i*12.5));y+=Math.max(lines.length,d.splitTextToSize(pdfSafe(w),118).length)*12.5+5;d.setDrawColor(225);d.setLineWidth(.5);d.line(M,y-9,W-M,y-9)});return}
+    if(s.type==="bills"){head(s.title);if(s.note)para(s.note,8.5,0,false,90);const cols=[["Bill",0],["Amount",150],["Due day",215],["Paid by",270],["How: auto, allotment, by hand",340],["Last 4",CW-45]];need(30);d.setFont("helvetica","bold");d.setFontSize(8);d.setTextColor(90);cols.forEach(([t,x])=>d.text(t,M+x,y));d.setTextColor(0);y+=6;d.setDrawColor(150);d.line(M,y,W-M,y);y+=14;
+      s.bills.forEach(b=>{need(22);d.setFont("helvetica","normal");d.setFontSize(10);if(b.l)d.text(d.splitTextToSize(pdfSafe(b.l),140)[0],M,y);if(b.v!=="")d.text(pdfSafe(fmt(b.v)),M+200,y,{align:"right"});y+=8;d.setDrawColor(200);d.setLineWidth(.5);d.line(M,y,W-M,y);y+=14});return}
+    if(s.type==="checks"){head(s.title);s.checks.forEach(([t,f])=>{d.setFontSize(10);d.setFont("helvetica","normal");const fw=f?d.getTextWidth(f)+12:0;const lines=d.splitTextToSize(pdfSafe(t),CW-20-fw);need(lines.length*13+8);box(M,y-8.5,9,9);lines.forEach((ln,i)=>d.text(ln,M+17,y+i*13));if(f){d.setFontSize(9);d.setTextColor(110);d.text(pdfSafe(f),W-M,y,{align:"right"});d.setTextColor(0)}y+=lines.length*13+7});return}
+    if(s.cols){head(s.title);const cw=CW/2;for(let i=0;i<s.rows.length;i+=2){need(44);let hm=0;[0,1].forEach(j=>{const r=s.rows[i+j];if(!r)return;const x=M+j*cw;d.setFont("helvetica","bold");d.setFontSize(9.5);d.text(pdfSafe(r.l),x,y);d.setFont("helvetica","normal");d.text(pdfSafe(val(r.v)),x,y+12);d.setFontSize(8);d.setTextColor(100);const sl=d.splitTextToSize(pdfSafe(r.s||""),cw-16);sl.forEach((t,k)=>d.text(t,x,y+22+k*9.5));d.setTextColor(0);hm=Math.max(hm,22+sl.length*9.5)});y+=hm+6}return}
+    if(s.type==="grid"){head(s.title);if(s.note)para(s.note,8.5,0,false,90);
+      if(s.rows.length){const mx=M+CW-12*17,c=[M,M+86,M+232,mx-8];const hdr=()=>{d.setFont("helvetica","bold");d.setFontSize(7.5);d.setTextColor(90);d.text("CARD",c[0],y);d.text("CREDIT",c[1],y);d.text("WHO",c[2],y);d.text("EACH",c[3],y,{align:"right"});MONTHS.forEach((m,i)=>d.text(m,mx+i*17+8.5,y,{align:"center"}));d.setTextColor(0);y+=10};need(40);hdr();
+        s.rows.forEach(r=>{d.setFont("helvetica","normal");d.setFontSize(8.5);const cl=d.splitTextToSize(pdfSafe(r.credit),c[2]-c[1]-8);const h=Math.max(16,cl.length*10+6);if(y+h>H-M){d.addPage();y=M;hdr()}
+          d.text(d.splitTextToSize(pdfSafe(r.card),88)[0],c[0],y+3);cl.forEach((ln,i)=>d.text(ln,c[1],y+3+i*10));d.text(pdfSafe(r.who),c[2],y+3);d.text(pdfSafe(r.amt),c[3],y+3,{align:"right"});
+          const span=12/PER_N[r.per],bw=r.n>1?6.5:11;for(let k=0;k<PER_N[r.per];k++){const cx=mx+k*span*17+span*17/2;for(let j=0;j<r.n;j++)box(cx-(r.n*bw+(r.n-1)*1.5)/2+j*(bw+1.5),y-5,bw,bw>7?11:9)}
+          y+=h;d.setDrawColor(230);d.setLineWidth(.4);d.line(M,y-8,W-M,y-8)})}
+      if(s.yearly.length){need(30);y+=6;d.setFont("helvetica","bold");d.setFontSize(9.5);d.text("Once a year (by calendar year or card anniversary; check your statement)",M,y);y+=14;
+        s.yearly.forEach(r=>{d.setFont("helvetica","normal");d.setFontSize(9.5);const t=`${r.card}: ${r.credit} (${r.who})`;const lines=d.splitTextToSize(pdfSafe(t),CW-130);need(lines.length*12+6);for(let j=0;j<r.n;j++)box(M+j*11,y-8,9,9);lines.forEach((ln,i)=>d.text(ln,M+17+(r.n-1)*11,y+i*12));d.setTextColor(90);d.text(pdfSafe(r.amt),W-M,y,{align:"right"});d.setTextColor(0);y+=lines.length*12+5})}
+      return}
     if(s.type==="glance"){head(s.title);if(s.note)para(s.note,8.5,0,false,90);const cw=CW/3;need(3*60);for(let i=0;i<s.tiles.length;i++){const t=s.tiles[i],cx=M+(i%3)*cw,cy=y+Math.floor(i/3)*58;d.setDrawColor(200);d.setLineWidth(.6);d.roundedRect(cx+2,cy,cw-6,50,4,4);d.setFontSize(7.5);d.setTextColor(90);d.text(pdfSafe(t.l.toUpperCase()),cx+10,cy+13);d.setFontSize(15);d.setFont("helvetica","bold");d.setTextColor(0);d.text(pdfSafe(val(t.v)),cx+10,cy+31);d.setFont("helvetica","normal");d.setFontSize(7.5);d.setTextColor(90);d.text(d.splitTextToSize(pdfSafe(t.s),cw-20)[0]||"",cx+10,cy+43);d.setTextColor(0)}y+=2*58+6;return}
-    if(s.type==="steps"){head(s.title);para("In priority order. Write who's doing each one and by when.",8.5,0,false,90);s.steps.forEach((st,si)=>{d.setFontSize(10);d.setFont("helvetica","normal");const lines=d.splitTextToSize(pdfSafe(st.t),CW-90);need(lines.length*13+6);d.text(`${si+1}.`,M,y);lines.forEach((ln,i)=>d.text(ln,M+16,y+i*13));d.setFontSize(8.5);d.setTextColor(110);d.text("by ________",W-M,y,{align:"right"});d.setTextColor(0);y+=lines.length*13+5;d.setDrawColor(225);d.setLineWidth(.5);d.line(M,y-9,W-M,y-9)});return}
-    if(s.type==="notes"){head(s.title);for(let i=0;i<4;i++){need(22);d.setDrawColor(160);d.setLineWidth(.5);d.line(M,y+8,W-M,y+8);y+=22}return}
+    if(s.type==="steps"){head(s.title);para("In priority order. Write who's doing each one and by when.",8.5,0,false,90);s.steps.forEach((st,si)=>{d.setFontSize(10);d.setFont("helvetica","normal");const lines=d.splitTextToSize(pdfSafe(st.t),CW-150);need(lines.length*13+6);d.text(`${si+1}.`,M,y);lines.forEach((ln,i)=>d.text(ln,M+16,y+i*13));d.setFontSize(8.5);d.setTextColor(110);d.text("who ______ by ______",W-M,y,{align:"right"});d.setTextColor(0);y+=lines.length*13+5;d.setDrawColor(225);d.setLineWidth(.5);d.line(M,y-9,W-M,y-9)});return}
+    if(s.type==="notes"){head(s.title);for(let i=0;i<3;i++){need(22);d.setDrawColor(160);d.setLineWidth(.5);d.line(M,y+8,W-M,y+8);y+=22}return}
     if(s.type==="bullets"){if(!s.bullets.length)return;head(s.title);s.bullets.forEach(b=>para(b,9.5,0,true));return}
     if(!s.rows.length&&!(s.bullets||[]).length)return;head(s.title);if(s.note)para(s.note,8.5,0,false,90);s.rows.forEach(row);
     if(s.after){need(30);y+=8;d.setFont("helvetica","bold");d.setFontSize(9.5);d.text(pdfSafe(s.after.title),M,y);y+=12;s.after.rows.forEach(row)}
@@ -1061,6 +1160,7 @@ const FINDER=[
   {q:"Moving reimbursement: DLA, mileage, per diem",w:"Prepare to Move",page:"move",at:'[data-sec="move"]',k:"move pcs dla malt per diem reimbursement travel"},
   {q:"Emergency fund target and timeline",w:"Savings › Emergency fund",page:"wealth",set:{efundIfBlank:"none"},at:'[data-sec="efund"]',k:"emergency fund savings cushion months"},
   {q:"TSP projection: what my retirement account could grow to",w:"Savings › TSP projection",page:"wealth",set:{retireIfBlank:"contrib"},at:'[data-sec="tsp"]',k:"tsp retirement match roth traditional growth brs"},
+  {q:"Roth IRA: limits, income test and projection",w:"Savings › Roth IRA",page:"wealth",at:'[data-sec="roth"]',k:"roth ira individual retirement account spousal saver's credit brokerage"},
   {q:"My pay in 5, 10 or 20 years, with promotions",w:"Outlook › Pay outlook",page:"outlook",at:'[data-sec="outlook"]',k:"future pay promotion raise years outlook projection"},
   {q:"Print or download my plan",w:"My Summary",page:"summary",at:'#btnPrint',k:"print pdf download summary save share commander spouse"},
   {q:"If my pay is late or wrong",w:"Get started › If your pay is late or wrong",page:"setup",at:'[data-page="setup"] h2',k:"late pay wrong pay finance office les first paycheck"},

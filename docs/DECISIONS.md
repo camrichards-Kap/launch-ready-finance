@@ -33,5 +33,16 @@
   on base: monthly total x months; renting: rent with rent growth + insurance + utilities; buying:
   the existing rent-vs-buy net cost (closing, selling, equity, lost return on cash) + utilities.
   Rejected: a "fits you best" pick; graphics with no verdict.
+- 2026-12-03: Roth IRA income check estimates MAGI as taxable basic/special pay (after traditional TSP) plus other
+  household income, and says "estimate; your return decides". Why: BAH/BAS are excluded from income; exact MAGI needs
+  the return. Rejected: asking for AGI directly (most members don't know it).
+- 2026-12-03: Printout leads with a one-page plan, then a household sheet, an "if you're away" list and the card
+  checklist, with numbers in an appendix. Why: all three audience briefs asked for page 1 to stand alone and for the
+  ledgers to move back. Next steps capped at 6. Rejected: separate printouts per audience (one plan, sections appear
+  only when they apply).
+- 2026-12-03: Card checklist lists monthly/quarterly/half-year credits in a 12-month grid and yearly ones as a list;
+  the same card and credit held by member and spouse is one row with two boxes. Why: the 13-card example was ~80 rows.
+- 2026-12-03: The printout never asks for account numbers, SSNs or passwords; the bill sheet asks for the last 4 only.
+  Why: a printout can be lost; the site stores nothing.
 - Rule: never rerun .github/workflows/fetch-site.yml with an old URL; it overwrites
   index.html and would undo these changes.

@@ -15,6 +15,9 @@ const RATES = {
   },
   ctc: 2200, ctcRefundable: 1700,                        // child tax credit per qualifying child under 17, tax year 2026
   tspElectiveLimit: 24500,
+  iraLimit: 7500, iraCatchup: 1100,                      // tax year 2026, IR-2025-111 / Notice 2025-67; one limit across all of a person's IRAs
+  rothPhase: {single:[153000,168000], hoh:[153000,168000], mfj:[242000,252000]}, // 2026 Roth IRA MAGI phase-out
+  saver: {single:[24250,26250,40250], hoh:[36375,39375,60375], mfj:[48500,52500,80500]}, // 2026 Saver's Credit AGI tiers: 50% / 20% / 10%
   dla: { // CY2026 primary DLA [without, with dependents], MAP 72-25(I)
     "O-10":[5187.33,6385.58],"O-9":[5187.33,6385.58],"O-8":[5187.33,6385.58],"O-7":[5187.33,6385.58],
     "O-6":[4758.96,5749.63],"O-5":[4583.51,5542.06],"O-4":[4247.61,4885.43],"O-3":[3404.11,4041.88],
@@ -122,6 +125,17 @@ const SOURCES = [
   ["Paydays; emergency partial pay","1st and 15th","DoD FMR 7A",S_OK,"","https://comptroller.defense.gov/Portals/45/documents/fmr/archive/07aarch/07a_01_May24.pdf","setup"],
   ["BRS rules","3% auto-enroll; 1% after 60 days; match after 2 yrs","Since 1 Jan 2018",S_OK,"","https://www.tsp.gov/what-is-contribution/","wealth"],
   ["TSP and IRA limits","$24,500; $7,500","2026",S_OK,"","https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500","wealth"],
+  ["Roth IRA income limits (MAGI phase-out)","$153,000–$168,000 single or head of household; $242,000–$252,000 joint","Tax year 2026",S_OK,"IR-2025-111.","https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500","wealth"],
+  ["IRA catch-up at 50+; Saver's Credit income tiers","$1,100; joint $48,500 / $52,500 / $80,500","Tax year 2026",S_OK,"Notice 2025-67. Credit rates 50%, 20%, 10% of up to $2,000 per person.","https://www.irs.gov/pub/irs-drop/n-25-67.pdf","wealth"],
+  ["IRA rules: taxable pay needed, combat pay counts, spousal IRA, deadline","Rules","Pub. 590-A (2025)",S_OK,"Rules carry over to 2026; the publication's dollar figures are 2025's. The deadline is the tax return due date without extensions.","https://www.irs.gov/publications/p590a","wealth"],
+  ["Combat zone extends IRA contribution deadline","180 days after leaving the zone, plus days left","Pub. 3 (2025)",S_OK,"","https://www.irs.gov/publications/p3","wealth"],
+  ["Roth IRA withdrawals: contributions first; 59½ and 5-year rule","Rules","Pub. 590-B (2025)",S_OK,"","https://www.irs.gov/publications/p590b","wealth"],
+  ["Roth TSP vs Roth IRA","No income limit in the TSP; no lifetime RMDs in either","TSP bulletin (undated, about late 2025)",S_SEC,"From a TSP ThriftLine email bulletin and Military OneSource; tsp.gov pages blocked automated reading.","https://militaryonesource.mil/military-basics/new-to-the-military/thrift-savings-plan-options-making-your-retirement-dollars-work-for-you","wealth"],
+  ["Investment scams aimed at service members","Check sellers on BrokerCheck","Current",S_OK,"FINRA affinity-fraud guidance.","https://www.finra.org/investors/military/money/affinity-fraud","wealth"],
+  ["Free financial counseling; Military OneSource","800-342-9647","Current",S_OK,"Free and confidential; nothing to buy.","https://www.militaryonesource.mil/confidential-help/financial-counseling/","print"],
+  ["Military relief societies (AER, NMCRS, AFAS, CGMA)","Interest-free loans and grants","Current",S_OK,"","https://www.militaryonesource.mil/resources/external/military-relief-organizations-and-emergency-financial-help/","print"],
+  ["Newborn TRICARE enrollment","Within 90 days of birth","Current",S_OK,"","https://tricare.mil/GettingTRICAREforChild","print"],
+  ["Family SGLI","Spouse up to $100,000; children $10,000 free","Current",S_OK,"","https://www.va.gov/life-insurance/options-eligibility/fsgli/","print"],
   ["Continuation pay window","7–12 years of service","Dec 2023 law",S_OK,"","https://www.law.cornell.edu/uscode/text/37/356","wealth"],
   ["Dislocation Allowance, all grades","O-1 $2,273.82 / $3,085.23","1 Jan 2026",S_OK,"MAP 72-25(I). Officer rows confirmed twice; enlisted rows from one reading of the memo.","https://www.travel.dod.mil/travel-transportation-rates/dislocation-allowance/","move"],
   ["DLA eligibility on a first move or with quarters","Rules","JTR 0505",S_SEC,"","https://www.militaryonesource.mil/moving-housing/moving/planning-your-move/military-dislocation-allowance","move"],

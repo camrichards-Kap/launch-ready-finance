@@ -741,6 +741,64 @@ M0 296 C60 288 120 300 180 292 C240 286 300 298 360 292 C420 288 480 300 540 292
       </div>
     </div>
   </div>
+
+  <div class="section" id="roth">
+    <h2>Roth IRA</h2>
+    <p style="max-width:68ch;color:var(--ink-2);font-size:15px;margin:-4px 0 14px">A Roth IRA is a retirement account you open yourself, outside the TSP. You put in money that's already been taxed; it grows, and qualified withdrawals in retirement are tax-free. It has its own limit on top of the TSP's.</p>
+    <div class="flags" id="ira-flags"></div>
+    <div class="ret-blocks">
+      <div class="panel" data-sec="roth">
+        <div class="panel-bar"><h2>Roth IRA projection</h2><span class="small muted" id="ira-who"></span></div>
+        <div class="panel-in">
+          <div class="fields">
+            <div class="field"><label for="ira-amt">Monthly contribution</label><div class="money"><input type="number" id="ira-amt" data-k="r.amt" min="0" max="625" step="25" inputmode="decimal"></div><span class="hint">2026 limit: $7,500 a year, $625 a month ($8,600 at age 50 or older).</span></div>
+            <label class="check" style="margin:2px 0 4px"><input type="checkbox" id="ira-spouse" data-k="r.spouse"> <span>Add a Roth IRA for my spouse too, at the same amount</span></label>
+            <div class="grid2">
+              <div class="field"><label for="ira-years">Years to project</label><input type="number" id="ira-years" data-k="r.years" min="1" max="45" step="1" inputmode="numeric"></div>
+              <div class="field"><label for="ira-ret">Return after inflation</label><div class="pct"><input type="number" id="ira-ret" data-k="r.ret" min="0" max="12" step="0.5" inputmode="decimal"></div></div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label for="ira-bal">Current balance <span class="opt">(optional)</span></label><div class="money"><input type="number" id="ira-bal" data-k="r.bal" min="0" step="100" inputmode="decimal"></div></div>
+              <div class="field"><label for="ira-delay">Compare: wait to start</label><select id="ira-delay" data-k="r.delay"><option value="3">3 years</option><option value="5">5 years</option><option value="10">10 years</option></select></div>
+            </div>
+            <p class="hint">Today's dollars. Returns are not guaranteed. Contributions are capped at the yearly limit; the limit isn't raised for inflation here.</p>
+          </div>
+          <div class="result" aria-live="polite">
+            <div class="readout"><div class="k" id="ira-k">Projected balance</div><div class="v" id="ira-v">—</div><div class="s" id="ira-s"></div></div>
+            <div id="ira-chart"></div>
+            <table class="ledger" id="ira-ledger"></table>
+          </div>
+        </div>
+        <div class="panel-note">Income limit check uses your taxable pay plus other household income you entered; tax-free BAH and BAS don't count. It's an estimate of modified AGI; your tax return decides.</div>
+      </div>
+      <div class="grid2" style="gap:28px;align-items:start">
+        <div class="section" style="min-width:0">
+          <h3 style="font-size:1.2rem">How a Roth IRA works for you</h3>
+          <div class="prose"><ul>
+            <li><span class="kind rule">Rule</span> 2026 limit: <b>$7,500</b> ($8,600 at 50+), shared across all your IRAs and separate from the $24,500 TSP limit.</li>
+            <li><span class="kind rule">Rule</span> Full contribution if your modified AGI is under <b>$153,000</b> (single) or <b>$242,000</b> (married filing jointly). BAH and BAS aren't income for this test.</li>
+            <li><span class="kind rule">Rule</span> You need taxable pay at least equal to what you put in. Tax-free combat pay counts. A spouse without a paycheck can contribute from yours if you file jointly (a spousal IRA).</li>
+            <li><span class="kind rule">Rule</span> What you put in can come out any time, tax- and penalty-free. Earnings are tax-free after age 59½ once the account is 5 years old.</li>
+            <li><span class="kind rule">Rule</span> Deadline: the tax filing date the next spring. Combat zone service extends it.</li>
+            <li><span class="kind guide">Guidance</span> Open one at a low-cost brokerage and pick a broad index or target-date fund. Be wary of anyone selling high-fee products on or near base; look them up on FINRA BrokerCheck.</li>
+          </ul></div>
+        </div>
+        <div class="section" style="min-width:0">
+          <h3 style="font-size:1.2rem">Roth IRA or Roth TSP?</h3>
+          <div class="tbl"><table class="t rt">
+            <thead><tr><th></th><th>Roth TSP</th><th>Roth IRA</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">2026 limit</th><td>$24,500</td><td>$7,500</td></tr>
+              <tr><th scope="row">Income limit</th><td>None</td><td>Phases out above $153,000 / $242,000</td></tr>
+              <tr><th scope="row">DoD match</th><td>Yes, to traditional</td><td>No</td></tr>
+              <tr><th scope="row">Investments</th><td>TSP funds</td><td>Whatever your brokerage offers</td></tr>
+              <tr><th scope="row">Early access</th><td>Withdrawals mix contributions and earnings</td><td>Contributions first, any time</td></tr>
+            </tbody></table></div>
+          <p class="small" style="margin-top:10px"><span class="kind guide">Guidance</span> Get the full TSP match first (5% of basic pay). A Roth IRA is a common next step, especially early in a career when your taxable income is low.</p>
+        </div>
+      </div>
+    </div>
+  </div>
   <details class="more"><summary>Later in your career</summary>
     <div class="tbl" style="margin-top:12px"><table class="t">
       <thead><tr><th>Topic</th><th>When</th><th>What to know</th></tr></thead>

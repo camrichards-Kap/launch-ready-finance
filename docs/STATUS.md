@@ -4,9 +4,10 @@
   (`git log -1 origin/main`). GitHub Pages deploys automatically on every push to main.
 - Build: `python build.py` assembles index.html from src/ and data/; `--check` fails if they differ.
   Edit src/ and data/, never index.html directly.
-- Tests: `npm test` = build check + 24 Playwright tests (pay/tax figures, state rules, household,
+- Tests: `npm test` = build check + 26 Playwright tests (pay/tax figures, state rules, household,
   checklists, Find a tool, privacy, jsPDF integrity, double-click, local dates, card credits,
-  Free money/Example household, step flow, housing fit tool, no overflow at 390/1366). All pass.
+  Free money/Example household, step flow, housing fit tool, Roth IRA, printable summary layout, no overflow at
+  390/1366). All pass. The jsPDF path isn't covered offline (no local jsPDF); it was checked by hand with a local copy.
 - Card credits re-checked 3 Dec 2026. Amex and Schwab figures rest on secondary sources
   (Amex pages need JavaScript; schwab.com blocks automated reading).
 - Card calculator redesigned 3 Dec 2026 (3 design-review rounds). Still below target: spacing and
@@ -19,6 +20,16 @@
   and the option that costs least over the stay (stayCost/calcFit in src/logic.js), plus trade-offs.
   One design-review round: typography, contrast and states scored 3/5, then all 8 findings were fixed;
   not re-reviewed.
+- Roth IRA (3 Dec 2026): Savings page section after the TSP. Projection (capped at $7,500 a person), optional spousal
+  account, MAGI income check against the 2026 phase-outs (taxable pay + other household income; BAH/BAS excluded),
+  Saver's Credit hint, Roth TSP vs Roth IRA table. Figures in RATES (iraLimit, rothPhase, saver) with SOURCES rows.
+  Deadline row says "April 2027" because no IRS page yet states the 2026-year date.
+- Printable summary reworked (3 Dec 2026) from 4 research briefs (officers, enlisted, spouses/families, Roth facts).
+  Page 1: tiles, 6 next steps (who/by), key dates, free help. Page 2: money map + "Who pays what" bill sheet (last 4
+  digits only). Page 3: "If you're away" checklist, questions, notes. Page 4: card credits checklist (12-month grid;
+  member+spouse copies merged with two boxes). Then the details appendix. Works in screen, print, HTML file and jsPDF.
+  Two design-review rounds (round 2: no criterion below 3; all its fixes applied, not re-reviewed). Still open: the
+  site-wide `.kind.guide` tag stretches full width; the summary toolbar has two primary buttons.
 - Missing: the original docs/audit-log.md (never pushed; CLAUDE.md was rewritten short); no share/OG tags,
   canonical tag or favicon.
 - Next step: confirm the Amex figures on americanexpress.com (approve the site in the

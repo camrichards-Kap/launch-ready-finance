@@ -334,6 +334,57 @@ test("housing: which option fits, cost bars and lowest cost over the stay", asyn
   expect(errors).toEqual([]);
 });
 
+test("Roth IRA: projection, yearly cap, income test and spousal rule", async ({ page }) => {
+  const { errors } = await open(page, "wealth");
+  // $300 a month for 20 years at 5% after inflation, compounded monthly: 300 x ((1.05^(1/12))^240 - 1) / r = $121,741.
+  await page.fill("#ira-amt", "300");
+  await expect(page.locator("#ira-v")).toHaveText("$121,741");
+  await expect(page.locator("#ira-flags")).toContainText("under the $153,000 limit");
+  await page.fill("#ira-amt", "900"); // over the 2026 limit of $7,500 a year = $625 a month
+  await expect(page.locator("#ira-ledger")).toContainText("capped at $625");
+  await page.fill("#ira-amt", "300");
+  await page.check("#ira-spouse"); // default filing status is single
+  await expect(page.locator("#ira-flags")).toContainText("only contribute from yours if you file jointly");
+  await expect(page.locator("#ira-v")).toHaveText("$243,483");
+  // A high household income lands above the 2026 joint phase-out ($242,000–$252,000).
+  await page.evaluate(() => { plan.p.filing = "mfj"; plan.inc = [Object.assign(newSource(), { cat: "spouseCiv", amt: "25000", basis: "gross" })]; recalc(); });
+  await expect(page.locator("#ira-flags")).toContainText("above the $252,000 limit");
+  await go(page, "summary");
+  await expect(page.locator("#doc")).toContainText("Over the limit");
+  expect(errors).toEqual([]);
+});
+
+test("printable summary: page order, key dates, bills, away list and card checklist", async ({ page }) => {
+  const { errors } = await open(page);
+  await setPay(page, [["les", "4000"]]);
+  await go(page, "wealth"); await page.fill("#ira-amt", "250");
+  await page.evaluate(() => exampleHousehold());
+  await go(page, "summary");
+  const S = await page.evaluate(() => { const s = buildSummary(); return { titles: s.sections.map(x => x.title), pages: s.sections.filter(x => x.page).map(x => x.title), steps: s.sections.find(x => x.type === "steps").steps.length, dates: s.sections.find(x => x.type === "dates").dates.map(d => d[0]) }; });
+  expect(S.titles.slice(0, 9)).toEqual(["At a glance", "Do these next", "Key dates", "Free help", "Monthly money map", "Who pays what", "If you're away or something happens", "Questions to bring", "Decisions and notes"]);
+  expect(S.pages).toEqual(["Monthly money map", "If you're away or something happens", "Card credits checklist"]);
+  expect(S.steps).toBeLessThanOrEqual(6);
+  expect(S.dates).toEqual(expect.arrayContaining(["1st and 15th", "Every month", "Jan, Apr, Jul, Oct", "Tax day, April 2027"]));
+  const doc = page.locator("#doc");
+  await expect(doc).toContainText("800-342-9647");
+  await expect(doc).toContainText("Write only the last 4 digits");
+  // Member and spouse both hold a Platinum: one row, two boxes in each of the 12 months.
+  const uber = doc.locator("table.cgrid tr", { hasText: "Uber Cash ($35 in Dec)" }).first();
+  await expect(uber.locator("td").nth(2)).toHaveText("Both");
+  await expect(uber.locator("td.m")).toHaveCount(12);
+  await expect(uber.locator("td.m").first().locator("i.bx")).toHaveCount(2);
+  await expect(doc.locator("table.cgrid tr.h")).toHaveText(["Monthly", "Quarterly", "Every 6 months"]);
+  // Quarterly credits get four boxes, each spanning three months.
+  const resy = doc.locator("table.cgrid tr", { hasText: "Resy dining credit" }).first();
+  await expect(resy.locator("td.span")).toHaveCount(4);
+  const txt = await page.evaluate("summaryText()");
+  expect(txt).toContain("[ ][ ] Platinum: Uber Cash ($35 in Dec), $15 a month (Both)");
+  expect(txt).toContain("Once a year");
+  expect(txt).not.toMatch(/NaN|undefined/);
+  expect(await doc.locator("a, button, input, select, textarea, summary, [onclick], [tabindex], [contenteditable]").count()).toBe(0);
+  expect(errors).toEqual([]);
+});
+
 test.describe("ship-check hardening", () => {
   const CDN = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
 
