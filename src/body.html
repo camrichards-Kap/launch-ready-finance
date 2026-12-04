@@ -517,6 +517,25 @@ M0 296 C60 288 120 300 180 292 C240 286 300 298 360 292 C420 288 480 300 540 292
     <div class="panel-note">VA funding fee for purchases (loans closed 7 Apr 2023 to 9 Jun 2034): first use 2.15% with under 5% down, 1.5% with 5–10%, 1.25% with 10% or more; later use 3.3% with under 5% down. Assumed financed into the loan. Conventional loans under 20% down include estimated private mortgage insurance at 0.5% of the loan per year.</div>
   </div>
 
+  <div class="panel" data-mod="plan" data-sec="hplan" id="fitPanel">
+    <div class="panel-bar"><h2>Which option fits you?</h2></div>
+    <div class="panel-in">
+      <div class="fit-qs">
+        <p class="muted" style="margin:0">Four quick questions. The chart uses the costs you entered above.</p>
+        <div class="fit-q" role="radiogroup" aria-labelledby="fq-years"><p class="q" id="fq-years">How long will you be at this base?</p><div class="fit-opts"><label><input type="radio" name="fq-years" value="2" data-k="h.years"><span>1–2 years</span></label><label><input type="radio" name="fq-years" value="3" data-k="h.years"><span>About 3 years</span></label><label><input type="radio" name="fq-years" value="4" data-k="h.years"><span>4 years or more</span></label></div></div>
+        <div class="fit-q" role="radiogroup" aria-labelledby="fq-cash"><p class="q" id="fq-cash">Cash you could put toward buying</p><div class="fit-opts"><label><input type="radio" name="fq-cash" value="lt5" data-k="h.cash"><span>Under $5,000</span></label><label><input type="radio" name="fq-cash" value="5to20" data-k="h.cash"><span>$5,000–$20,000</span></label><label><input type="radio" name="fq-cash" value="gt20" data-k="h.cash"><span>Over $20,000</span></label></div></div>
+        <div class="fit-q" role="radiogroup" aria-labelledby="fq-base"><p class="q" id="fq-base">Is base housing open to you?</p><div class="fit-opts"><label><input type="radio" name="fq-base" value="now" data-k="h.baseAvail"><span>Yes, available now</span></label><label><input type="radio" name="fq-base" value="wait" data-k="h.baseAvail"><span>There's a waitlist</span></label><label><input type="radio" name="fq-base" value="no" data-k="h.baseAvail"><span>Not offered or not eligible</span></label></div></div>
+        <div class="fit-q" role="radiogroup" aria-labelledby="fq-stay"><p class="q" id="fq-stay">How sure are you that you'll stay that long?</p><div class="fit-opts"><label><input type="radio" name="fq-stay" value="maybe" data-k="h.stay"><span>Orders could change</span></label><label><input type="radio" name="fq-stay" value="likely" data-k="h.stay"><span>Fairly sure</span></label><label><input type="radio" name="fq-stay" value="sure" data-k="h.stay"><span>Very sure</span></label></div></div>
+      </div>
+      <div class="result" aria-live="polite">
+        <div class="readout fit-verdict"><div class="k" id="fit-k">Costs least over your stay</div><div class="v" id="fit-v">—</div><div class="s" id="fit-s"></div></div>
+        <div id="fit-bars"></div>
+        <div class="flags fit-notes" id="fit-notes"></div>
+        <p class="hint">This compares costs from the numbers on this page; it isn't a recommendation. Talk to your installation housing office and a lender before you decide.</p>
+      </div>
+    </div>
+  </div>
+
   <div class="grid2" style="gap:28px;align-items:start" data-mod="plan" id="buy-guide">
     <div class="section">
       <h2>Before you decide to buy</h2>

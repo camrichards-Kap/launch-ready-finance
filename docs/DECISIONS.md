@@ -25,5 +25,13 @@
   a sideways-scrolling table (hides the numbers); new colors or fonts (kept the site's tokens).
 - 2026-12-03: Calculator styles are scoped under #bcalc / .bc-*. Why: a generic .hero class
   collided with the homepage hero and blew the readouts up to ~700px tall.
+- 2026-12-03: One step path instead of Housing → Summary. Move is shown only when the member is
+  moving. Every step offers "skip to next" at the top and "Skip to my summary" at the bottom. Why:
+  Move, Savings and Outlook were being skipped silently. Rejected: core path plus optional extras menu.
+- 2026-12-03: The housing tool says which option "costs least" over the stay and lists trade-offs; it
+  never says "you should". Why: the site's honesty rule and no personal financial advice. Stay cost =
+  on base: monthly total x months; renting: rent with rent growth + insurance + utilities; buying:
+  the existing rent-vs-buy net cost (closing, selling, equity, lost return on cash) + utilities.
+  Rejected: a "fits you best" pick; graphics with no verdict.
 - Rule: never rerun .github/workflows/fetch-site.yml with an old URL; it overwrites
   index.html and would undo these changes.

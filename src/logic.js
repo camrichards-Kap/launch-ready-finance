@@ -4,7 +4,7 @@
 const DEF = {
   p:{grade:"O-1",yos:"0",deps:"0",mha:"CO046",live:"off",filing:"single",kids:"0",stateCode:"",state:"0",stateManual:false,tsp:"5",tsptype:"roth",sgli:"500",otherTax:"",otherFree:"",les:""},
   b:{rent:"",util:"",homeins:"",ptaxm:"",hoa:"",repairs:"",carpay:"",autoins:"",fuel:"",groc:"",dine:"",phone:"",subs:"",otherins:"",child:"",other:"",efund:"",save:"",cards:"",student:"",loans:""},
-  h:{mha:"",escrow:"yes",value:"",balance:"",rentOut:"",mgmt:"10",lease:"",futUtil:"",futRins:"",baseUtil:"yes",rent:"",rentOther:"",price:"",rate:"",down:"0",loan:"va1",ptax:"",hins:"",hoa:"",flood:"",maint:"1",years:"3",app:"3",rentg:"3",close:"3",sell:"7",ret:"4"},
+  h:{mha:"",escrow:"yes",value:"",balance:"",rentOut:"",mgmt:"10",lease:"",futUtil:"",futRins:"",baseUtil:"yes",rent:"",rentOther:"",price:"",rate:"",down:"0",loan:"va1",ptax:"",hins:"",hoa:"",flood:"",maint:"1",years:"3",app:"3",rentg:"3",close:"3",sell:"7",ret:"4",cash:"",baseAvail:"",stay:""},
   m:{miles:"",type:"pds",povs:"1",quarters:"no",d12:"0",du:"0"},
   t:{years:"20",ret:"5",bal:"",delay:"5",promo:"typical"},
   o:{entry:"",horizon:"10",raise:"0",bahg:"0",path:"typical",promo:{}},
@@ -209,7 +209,21 @@ function syncInputs(except){
    ADAPTIVE SECTIONS (show/hide only; no data is lost)
    ===================================================================== */
 function planMoveEffective(){return plan.q.stage==="assigned"||plan.q.stage==="orders"||plan.q.planMove}
-function renderAdaptive(){
+/* ===== step flow: one path; Move only when the member is moving ===== */
+const FLOW_LABEL={pay:"Your income",budget:"Your budget",housing:"Plan your housing",move:"Prepare to move",wealth:"Build your savings",outlook:"Project your pay"};
+const SKIP_LABEL={budget:"your budget",housing:"housing",move:"moving",wealth:"savings",outlook:"your pay outlook",summary:"your summary"};
+function moveNeeded(){return planMoveEffective()||plan.q.housing==="move"}
+function flowSteps(){return ["pay","budget","housing",...(moveNeeded()?["move"]:[]),"wealth","outlook"]}
+function renderFlow(){
+  const S=flowSteps();
+  Object.keys(FLOW_LABEL).forEach(id=>{const sec=$(`[data-page="${id}"]`);if(!sec)return;
+    const i=S.indexOf(id),inFlow=i>=0,prev=inFlow?(i?S[i-1]:"setup"):"housing",nx=(inFlow?S[i+1]:S[S.indexOf("housing")+1])||"summary";
+    const eb=sec.querySelector(".head .eyebrow");if(eb)eb.textContent=inFlow?`Your plan · Step ${i+1} of ${S.length}`:"Your plan · Optional step";
+    let top=sec.querySelector(".skipnav");if(!top){top=document.createElement("p");top.className="skipnav";sec.querySelector(".head").appendChild(top)}
+    top.innerHTML=`Not needed right now? <a href="#${nx}">Skip to ${SKIP_LABEL[nx]} →</a>`;
+    const nav=[...sec.querySelectorAll(".next")].pop();
+    nav.innerHTML=`<a class="btn" href="#${prev}">← ${prev==="setup"?"Get started":FLOW_LABEL[prev]}</a><span class="next-r">${nx!=="summary"?`<a class="btn ghost" href="#summary">Skip to my summary</a>`:""}<a class="btn primary" href="#${nx}">${nx==="summary"?"Review my summary →":`Next: ${FLOW_LABEL[nx]} →`}</a></span>`})}
+function renderAdaptive(){renderFlow();
   const q=plan.q,sit=q.housing,cur=["own","rent","gov","family"].includes(sit),pm=planMoveEffective();
   // housing modules
   const vis={none:sit==="",unsure:sit==="unsure",current:cur,sell:sit==="own"&&pm,plan:sit==="move"||(cur&&pm)};
@@ -287,7 +301,7 @@ function recalc(){
   renderPay(pay,hh);renderHousehold(pay,hh);
   const bud=calcBudget(pay,hh);LAST.bud=bud;calcFocus(pay,hh,bud);calcPayoff();
   LAST.cur=calcCurrent(pay,hh,bud);LAST.sell=calcSell();
-  LAST.rent=calcRentRange(pay,hh,bud);LAST.cmp=calcCompare();LAST.rb=calcRentBuy();
+  LAST.rent=calcRentRange(pay,hh,bud);LAST.cmp=calcCompare();LAST.rb=calcRentBuy();LAST.fit=calcFit(LAST.cmp);
   LAST.move=calcMove();LAST.ef=calcEf(hh,bud);LAST.tsp=calcTsp();retFlags(pay);calcValue();calcOutlook();
   if(!$('[data-page="summary"]').hidden)renderSummary();
   updateSaveButtons();
@@ -536,8 +550,8 @@ function calcCompare(){
   flags("#h-flags",f);show($("#h-useWrap"),!!rent);
   return {cols,bah,code,B};
 }
-function rbModel(Y){
-  const h=plan.h,B=buyNumbers(),rent=n(h.rent);if(!B||!rent)return null;
+function rbModel(Y,needRent=true){
+  const h=plan.h,B=buyNumbers(),rent=n(h.rent);if(!B||(needRent&&!rent))return null;
   const r=n(h.rate)/1200,app=n(h.app)/100,rg=n(h.rentg)/100;let bal=B.loan,buy=0,rnt=0;const pts=[];
   for(let m=1;m<=Y*12;m++){const yr=Math.floor((m-1)/12),g=Math.pow(1+app,yr);bal-=B.pi-bal*r;
     const pmi=(h.loan==="conv"&&bal>0.8*B.price)?B.pmi:0;buy+=B.pi+pmi+(B.ptax+B.ins+B.maint)*g+B.hoa;rnt+=(rent+n(h.rentOther))*Math.pow(1+rg,yr);
@@ -552,6 +566,47 @@ function calcRentBuy(){
   $("#rb-s").textContent=(be?`Buying breaks even after about ${be.y} year${be.y>1?"s":""} under these assumptions.`:"Buying doesn't break even within 15 years under these assumptions.")+` Net cost of owning ${fmt(at.buy)} vs. renting ${fmt(at.rent)}.`;
   lineChart("#rb-chart",[{name:"Own",color:"#9b8cff",pts:pts.slice(0,Math.max(Y,6)).map(p=>[p.y,p.buy])},{name:"Rent",color:"#6cb4ff",pts:pts.slice(0,Math.max(Y,6)).map(p=>[p.y,p.rent])}],"Net cost by year",Y);
   return {Y,at,d,be};
+}
+
+/* ===== which option fits: quiz + cost bars + lowest cost over the stay ===== */
+const FIT_NAME={"On base":"Living on base","Renting":"Renting","Buying":"Buying"};
+const FIT_SEGS=[["Rent or mortgage",c=>c.pay+c.pmi,"var(--accent)"],["Tax, insurance, HOA",c=>c.tax+c.ins+c.hoa,"var(--cyan)"],["Upkeep",c=>c.maint,"#9b8cff"],["Utilities and other",c=>c.util+c.other,"var(--ink-3)"]];
+function stayCost(c,Y){const h=plan.h;
+  if(c.name==="Buying"){const pts=rbModel(Y,false);return pts?pts[Y-1].buy+(c.util+c.other)*12*Y:null}
+  if(c.name==="Renting"){const rg=n(h.rentg)/100;let t=0;for(let y=0;y<Y;y++)t+=(c.pay+c.other)*Math.pow(1+rg,y)*12;return t+(c.ins+c.util)*12*Y}
+  return c.total*12*Y}
+function costBars(cols,bah,best){
+  const max=Math.max(bah,...cols.map(c=>c.total))*1.08||1,w=v=>(100*v/max).toFixed(2)+"%";
+  const rows=cols.map(c=>`<div class="fb-row${c.off?" off":""}${best&&c.name===best.name?" best":""}"><div class="fb-h"><b>${esc(FIT_NAME[c.name])}${c.off?" (not available)":""}</b><span class="n">${c.off?"—":fmt(c.total)+" a month"}</span></div><div class="fb-track">${c.off?"":`<div class="fb-fill">${FIT_SEGS.map(([l,f,col])=>{const v=f(c);return v>0?`<span style="width:${w(v)};background:${col}" title="${l}: ${fmt(v)}"></span>`:""}).join("")}</div>`}<span class="fb-bah" style="left:${w(bah)}"></span></div></div>`).join("");
+  const label=cols.filter(c=>!c.off).map(c=>`${FIT_NAME[c.name]} ${fmt(c.total)} a month`).join("; ")+`; BAH ${fmt(bah)}`;
+  return `<div class="fbars" role="img" aria-label="Monthly cost by option: ${esc(label)}">${rows}<div class="fb-legend">${FIT_SEGS.map(([l,,col])=>`<span><i style="background:${col}"></i>${l}</span>`).join("")}<span><i class="dash"></i>Your BAH ${fmt(bah)}</span></div></div>`}
+function calcFit(C){
+  if(!$("#fit-v")||!C)return null;const h=plan.h,Y=Math.max(1,Math.min(15,Math.round(n(h.years)||3)));
+  const cols=C.cols.map(c=>Object.assign({},c,{off:c.name==="On base"&&h.baseAvail==="no"}));
+  cols.forEach(c=>{c.stay=c.off?null:stayCost(c,Y)});
+  const live=cols.filter(c=>c.stay!=null).sort((a,b)=>a.stay-b.stay);let best=null,line="";
+  $("#fit-k").textContent=`Costs least over ${Y} year${Y>1?"s":""}`;
+  if(live.length<2){$("#fit-v").textContent="—";$("#fit-s").textContent="Enter a rent and/or a home price and lender rate above to compare, or choose Try an example."}
+  else{best=live[0];const nx=live[1],d=nx.stay-best.stay,pm=d/(12*Y);
+    $("#fit-v").textContent=FIT_NAME[best.name];
+    line=pm<50?`Close call: ${FIT_NAME[best.name].toLowerCase()} and ${FIT_NAME[nx.name].toLowerCase()} are within ${fmt(d)} over ${Y} year${Y>1?"s":""}, so the trade-offs below matter more than the price.`
+      :`About ${fmt(d)} less than ${FIT_NAME[nx.name].toLowerCase()} over ${Y} year${Y>1?"s":""} (${fmt(pm)} a month)${best.name==="Buying"||nx.name==="Buying"?", counting buying and selling costs and what you'd get back at sale":""}.`;
+    $("#fit-s").textContent=line}
+  $("#fit-bars").innerHTML=cols.length>1?costBars(cols,C.bah,best):"";
+  const f=[],B=C.B,hasBuy=!!B,sell=n(h.sell),close=n(h.close);
+  if(!h.cash&&!h.baseAvail&&!h.stay)f.push(["info","Answer the other questions to see the trade-offs that apply to you."]);
+  if(h.baseAvail==="no")f.push(["info","Living on base is left out because you said it isn't offered or you aren't eligible."]);
+  if(h.baseAvail==="wait")f.push(["warn","Base housing has a waitlist. You may need to rent or stay in temporary lodging until a home opens up."]);
+  if(hasBuy&&Y<=2)f.push(["warn",`Selling after ${Y} years: selling costs of about ${sell}% plus ${close}% closing costs are hard to recover in a short stay.`]);
+  if(hasBuy&&((h.cash==="lt5"&&B.upfront>5000)||(h.cash==="5to20"&&B.upfront>20000)))f.push(["warn",`Buying needs about ${fmt(B.upfront)} at closing (down payment plus closing costs), more than the cash you said you have. A VA loan can mean no down payment, but closing costs still apply.`]);
+  if(h.stay==="maybe")f.push(["warn","Orders could change. Renting or living on base lets you leave when orders come (the SCRA lets you end a lease for PCS orders); a home means selling or becoming a landlord."]);
+  if(hasBuy&&h.stay==="sure"&&Y>=4)f.push(["info","A long, steady stay is when owning has the best chance to pay off, as long as the full monthly cost fits your budget."]);
+  if(best){if(best.name==="On base")f.push(["good",`Living on base: no deposit${h.baseUtil==="yes"?", basic utilities included":""}, and maintenance is handled for you. Your BAH goes to housing.`]);
+    if(best.name==="Renting")f.push(["good","Renting: the landlord pays for repairs, and the cash up front is usually just a deposit and first month."]);
+    if(best.name==="Buying")f.push(["good","Buying: you build equity, but you pay for repairs and carry the risk that prices fall before you sell."]);
+    if(best.total>C.bah)f.push(["warn",`Its monthly cost (${fmt(best.total)}) is more than your BAH (${fmt(C.bah)}). The difference comes out of the rest of your pay.`])}
+  flags("#fit-notes",f);
+  return best?{Y,best:best.name,line:`Costs least over ${Y} year${Y>1?"s":""}: ${FIT_NAME[best.name].toLowerCase()}. ${line}`}:null;
 }
 
 /* ===== moving ===== */
@@ -737,7 +792,7 @@ function buildSummary(){
   if(LAST.sell&&touched.hsell){const s=LAST.sell;S.sections.push({type:"rows",title:"If you move: your current home",detail:true,rows:[...(s.net!=null?[{l:"Estimated cash after a sale",v:s.net}]:[]),...(s.cf!=null?[{l:"Monthly cash flow if rented out",v:s.cf}]:[])],bullets:$$("#sell-flags .flag").map(e=>e.textContent)});S.sources.add("hsell")}
   if(planVis&&touched.hplan){const R=LAST.rent,Cm=LAST.cmp,rows=[{l:"Location",v:mhaName(R.code)},{l:"Your BAH there",v:R.bah}];if(R.low>0)rows.push({l:"Comfortable rent range",s:`set by the ${R.which.toLowerCase()}`,v:`${fmt(Math.floor(R.low*0.85/10)*10)} – ${fmt(Math.floor(R.low/10)*10)}`});
     Cm.cols.forEach(c=>{if(c.name!=="On base"||Cm.cols.length>1)rows.push({l:`${c.name}: full monthly cost`,s:c.name==="Buying"?`principal + interest ${fmt(c.pay)}; taxes, insurance, HOA, upkeep, utilities ${fmt(c.total-c.pay)}`:"",v:c.total})});Cm.cols.forEach(c=>{if(c.up!=null)rows.push({l:`${c.name}: cash up front`,v:c.up})});
-    const bl=[];if(q.stage===""||q.stage==="none")bl.push("Provisional: no assignment yet; location used as a placeholder.");if(LAST.rb)bl.push(`Over ${LAST.rb.Y} years: ${$("#rb-v").textContent.toLowerCase()} (net cost of owning ${fmt(LAST.rb.at.buy)} vs. renting ${fmt(LAST.rb.at.rent)}).`);$$("#h-flags .flag").forEach(e=>{if(!/Example values/.test(e.textContent))bl.push(e.textContent)});
+    const bl=[];if(q.stage===""||q.stage==="none")bl.push("Provisional: no assignment yet; location used as a placeholder.");if(LAST.fit)bl.push(LAST.fit.line);if(LAST.rb)bl.push(`Over ${LAST.rb.Y} years: ${$("#rb-v").textContent.toLowerCase()} (net cost of owning ${fmt(LAST.rb.at.buy)} vs. renting ${fmt(LAST.rb.at.rent)}).`);$$("#h-flags .flag").forEach(e=>{if(!/Example values/.test(e.textContent))bl.push(e.textContent)});
     S.sections.push({type:"rows",title:"Next home",detail:true,rows,bullets:bl});S.sources.add("housing");S.sources.add("hplan")}
   if(touched.move&&LAST.move.mi){const M=LAST.move;S.sections.push({type:"rows",title:"Moving (PCS) estimate",detail:true,rows:[{l:"Dislocation Allowance",s:M.why,v:M.dla},{l:"Mileage",v:M.malt},{l:"Per diem",v:M.pd},{l:"Estimated reimbursement",v:M.total,total:true}],bullets:["Most moving money is paid after you file your voucher; plan cash for deposits, travel and temporary lodging first."]});S.sources.add("move")}
   if(E&&(touched.efund||q.efund))S.sections.push({type:"rows",title:"Emergency fund",detail:true,rows:[{l:"Essential monthly expenses",v:E.ess},{l:`Target (${E.months} months)`,v:E.target},{l:"Saved so far",v:E.cur},{l:"Still to save",v:E.gap},...(E.add?[{l:"Monthly amount",v:E.add},{l:"Time to target",v:E.gap?`${E.mt} months`:"done"}]:[])]});

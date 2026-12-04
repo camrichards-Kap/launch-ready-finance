@@ -281,6 +281,59 @@ test("Free money is one single member; Example household is a couple with 13 car
   expect(errors).toEqual([]);
 });
 
+test("step flow: one path, Move only when moving, skip links at top and bottom", async ({ page }) => {
+  const { errors } = await open(page, "housing");
+  const nav = id => page.evaluate(id => {
+    const s = document.querySelector(`[data-page="${id}"]`);
+    return { eb: s.querySelector(".head .eyebrow").textContent, skip: s.querySelector(".skipnav a").getAttribute("href"),
+      next: [...s.querySelectorAll(".next")].pop().querySelector(".btn.primary").getAttribute("href"),
+      toSummary: !![...s.querySelectorAll(".next")].pop().querySelector('.btn.ghost[href="#summary"]') };
+  }, id);
+  expect(await nav("housing")).toEqual({ eb: "Your plan · Step 3 of 5", skip: "#wealth", next: "#wealth", toSummary: true });
+  expect(await nav("outlook")).toEqual({ eb: "Your plan · Step 5 of 5", skip: "#summary", next: "#summary", toSummary: false });
+  await page.click('label:has(> input[name="q-house"][value="move"])');
+  expect(await nav("housing")).toMatchObject({ eb: "Your plan · Step 3 of 6", next: "#move" });
+  expect(await nav("move")).toMatchObject({ eb: "Your plan · Step 4 of 6", next: "#wealth" });
+  // Following the primary button from Income ends on the summary
+  await go(page, "pay");
+  const seen = [];
+  for (let i = 0; i < 8; i++) {
+    const id = await page.evaluate(() => location.hash.slice(1));
+    seen.push(id);
+    if (id === "summary") break;
+    await page.locator(`[data-page="${id}"] .next .btn.primary`).last().click();
+  }
+  expect(seen).toEqual(["pay", "budget", "housing", "move", "wealth", "outlook", "summary"]);
+  expect(errors).toEqual([]);
+});
+
+test("housing: which option fits, cost bars and lowest cost over the stay", async ({ page }) => {
+  const { errors } = await open(page, "housing");
+  await page.click('label:has(> input[name="q-house"][value="move"])');
+  await expect(page.locator("#fit-v")).toHaveText("—");
+  await page.click("#h-example");
+  const pick = (q, v) => page.click(`label:has(> input[name="fq-${q}"][value="${v}"])`);
+  await pick("years", "3");
+  // Example: on base $1,977, renting $1,868, buying $3,602 a month; BAH $1,959.
+  // Renting over 3 years: 1,650 x 12 x (1 + 1.03 + 1.0609) + 218 x 36 = 69,048; on base 1,977 x 36 = 71,172.
+  await expect(page.locator("#fit-v")).toHaveText("Renting");
+  await expect(page.locator("#fit-s")).toContainText("About $2,124 less than living on base over 3 years");
+  await expect(page.locator("#fit-bars .fb-row")).toHaveCount(3);
+  await pick("cash", "lt5"); await pick("stay", "maybe"); await pick("base", "no");
+  await expect(page.locator("#fit-bars .fb-row.off")).toHaveCount(1);
+  await expect(page.locator("#fit-s")).toContainText("less than buying");
+  const notes = await page.locator("#fit-notes").innerText();
+  expect(notes).toContain("Buying needs about $12,750 at closing");
+  expect(notes).toContain("SCRA lets you end a lease for PCS orders");
+  expect(notes).toContain("left out because you said it isn't offered");
+  await pick("years", "2");
+  await expect(page.locator("#fit-notes")).toContainText("Selling after 2 years");
+  expect(await page.locator("#h-years").inputValue()).toBe("2"); // quiz and the rent-vs-buy field share one value
+  await go(page, "summary");
+  await expect(page.locator("#doc")).toContainText("Costs least over 2 years: renting.");
+  expect(errors).toEqual([]);
+});
+
 test.describe("ship-check hardening", () => {
   const CDN = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
 
