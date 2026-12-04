@@ -570,16 +570,17 @@ function calcRentBuy(){
 
 /* ===== which option fits: quiz + cost bars + lowest cost over the stay ===== */
 const FIT_NAME={"On base":"Living on base","Renting":"Renting","Buying":"Buying"};
-const FIT_SEGS=[["Rent or mortgage",c=>c.pay+c.pmi,"var(--accent)"],["Tax, insurance, HOA",c=>c.tax+c.ins+c.hoa,"var(--cyan)"],["Upkeep",c=>c.maint,"#9b8cff"],["Utilities and other",c=>c.util+c.other,"var(--ink-3)"]];
+const FIT_SEGS=[["Rent or mortgage",c=>c.pay+c.pmi,"var(--accent)"],["Tax, insurance, HOA",c=>c.tax+c.ins+c.hoa,"var(--cyan)"],["Upkeep",c=>c.maint,"var(--silver)"],["Utilities and other",c=>c.util+c.other,"var(--ink-3)"]];
 function stayCost(c,Y){const h=plan.h;
   if(c.name==="Buying"){const pts=rbModel(Y,false);return pts?pts[Y-1].buy+(c.util+c.other)*12*Y:null}
   if(c.name==="Renting"){const rg=n(h.rentg)/100;let t=0;for(let y=0;y<Y;y++)t+=(c.pay+c.other)*Math.pow(1+rg,y)*12;return t+(c.ins+c.util)*12*Y}
   return c.total*12*Y}
 function costBars(cols,bah,best){
   const max=Math.max(bah,...cols.map(c=>c.total))*1.08||1,w=v=>(100*v/max).toFixed(2)+"%";
-  const rows=cols.map(c=>`<div class="fb-row${c.off?" off":""}${best&&c.name===best.name?" best":""}"><div class="fb-h"><b>${esc(FIT_NAME[c.name])}${c.off?" (not available)":""}</b><span class="n">${c.off?"—":fmt(c.total)+" a month"}</span></div><div class="fb-track">${c.off?"":`<div class="fb-fill">${FIT_SEGS.map(([l,f,col])=>{const v=f(c);return v>0?`<span style="width:${w(v)};background:${col}" title="${l}: ${fmt(v)}"></span>`:""}).join("")}</div>`}<span class="fb-bah" style="left:${w(bah)}"></span></div></div>`).join("");
+  const rows=cols.map(c=>`<div class="fb-row${c.off?" off":""}${best&&c.name===best.name?" best":""}"><div class="fb-h"><b>${esc(FIT_NAME[c.name])}</b>${c.off?`<span class="fb-out">Not available</span>`:`<span class="n">${fmt(c.total)}<small> a month</small></span>`}</div>${c.off?"":`<div class="fb-track"><div class="fb-fill">${FIT_SEGS.map(([l,f,col])=>{const v=f(c);return v>0?`<span style="width:${w(v)};background:${col}" title="${l}: ${fmt(v)}"></span>`:""}).join("")}</div><span class="fb-bah" style="left:${w(bah)}"></span></div>`}</div>`).join("");
   const label=cols.filter(c=>!c.off).map(c=>`${FIT_NAME[c.name]} ${fmt(c.total)} a month`).join("; ")+`; BAH ${fmt(bah)}`;
-  return `<div class="fbars" role="img" aria-label="Monthly cost by option: ${esc(label)}">${rows}<div class="fb-legend">${FIT_SEGS.map(([l,,col])=>`<span><i style="background:${col}"></i>${l}</span>`).join("")}<span><i class="dash"></i>Your BAH ${fmt(bah)}</span></div></div>`}
+  return `<div class="fbars" role="img" aria-label="Monthly cost today by option: ${esc(label)}"><p class="fb-cap">Monthly cost today</p>${rows}<div class="fb-legend">${FIT_SEGS.map(([l,,col])=>`<span><i style="background:${col}"></i>${l}</span>`).join("")}<span><i class="dash"></i>Your BAH ${fmt(bah)}</span></div></div>`}
+function fitCounts(a,b){const k=[a.name,b.name],p=[];if(k.includes("Renting")&&n(plan.h.rentg))p.push(`rent rising ${n(plan.h.rentg)}% a year`);if(k.includes("Buying"))p.push("buying and selling costs and what you'd get back at sale");return p.length?", counting "+p.join(" and "):""}
 function calcFit(C){
   if(!$("#fit-v")||!C)return null;const h=plan.h,Y=Math.max(1,Math.min(15,Math.round(n(h.years)||3)));
   const cols=C.cols.map(c=>Object.assign({},c,{off:c.name==="On base"&&h.baseAvail==="no"}));
@@ -590,17 +591,18 @@ function calcFit(C){
   else{best=live[0];const nx=live[1],d=nx.stay-best.stay,pm=d/(12*Y);
     $("#fit-v").textContent=FIT_NAME[best.name];
     line=pm<50?`Close call: ${FIT_NAME[best.name].toLowerCase()} and ${FIT_NAME[nx.name].toLowerCase()} are within ${fmt(d)} over ${Y} year${Y>1?"s":""}, so the trade-offs below matter more than the price.`
-      :`About ${fmt(d)} less than ${FIT_NAME[nx.name].toLowerCase()} over ${Y} year${Y>1?"s":""} (${fmt(pm)} a month)${best.name==="Buying"||nx.name==="Buying"?", counting buying and selling costs and what you'd get back at sale":""}.`;
+      :`About ${fmt(d)} less than ${FIT_NAME[nx.name].toLowerCase()} over ${Y} year${Y>1?"s":""} (${fmt(pm)} a month on average)${fitCounts(best,nx)}.`;
     $("#fit-s").textContent=line}
   $("#fit-bars").innerHTML=cols.length>1?costBars(cols,C.bah,best):"";
   const f=[],B=C.B,hasBuy=!!B,sell=n(h.sell),close=n(h.close);
-  if(!h.cash&&!h.baseAvail&&!h.stay)f.push(["info","Answer the other questions to see the trade-offs that apply to you."]);
+  const left=[h.cash,h.baseAvail,h.stay].filter(x=>!x).length;if(left)f.push(["info",`Answer ${left} more question${left>1?"s":""} to see the trade-offs that apply to you.`]);
   if(h.baseAvail==="no")f.push(["info","Living on base is left out because you said it isn't offered or you aren't eligible."]);
   if(h.baseAvail==="wait")f.push(["warn","Base housing has a waitlist. You may need to rent or stay in temporary lodging until a home opens up."]);
   if(hasBuy&&Y<=2)f.push(["warn",`Selling after ${Y} years: selling costs of about ${sell}% plus ${close}% closing costs are hard to recover in a short stay.`]);
   if(hasBuy&&((h.cash==="lt5"&&B.upfront>5000)||(h.cash==="5to20"&&B.upfront>20000)))f.push(["warn",`Buying needs about ${fmt(B.upfront)} at closing (down payment plus closing costs), more than the cash you said you have. A VA loan can mean no down payment, but closing costs still apply.`]);
-  if(h.stay==="maybe")f.push(["warn","Orders could change. Renting or living on base lets you leave when orders come (the SCRA lets you end a lease for PCS orders); a home means selling or becoming a landlord."]);
+  if(h.stay==="maybe")f.push(["warn",`Orders could change. ${h.baseAvail==="no"?"Renting lets":"Renting or living on base lets"} you leave when orders come (the SCRA lets you end a lease for PCS orders); a home means selling or becoming a landlord.`]);
   if(hasBuy&&h.stay==="sure"&&Y>=4)f.push(["info","A long, steady stay is when owning has the best chance to pay off, as long as the full monthly cost fits your budget."]);
+  if(best&&best.name!=="On base"&&h.baseAvail==="now")f.push(["good",`Living on base is open to you: no deposit${h.baseUtil==="yes"?", basic utilities included":""}, and maintenance is handled for you.`]);
   if(best){if(best.name==="On base")f.push(["good",`Living on base: no deposit${h.baseUtil==="yes"?", basic utilities included":""}, and maintenance is handled for you. Your BAH goes to housing.`]);
     if(best.name==="Renting")f.push(["good","Renting: the landlord pays for repairs, and the cash up front is usually just a deposit and first month."]);
     if(best.name==="Buying")f.push(["good","Buying: you build equity, but you pay for repairs and carry the risk that prices fall before you sell."]);
