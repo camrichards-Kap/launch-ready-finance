@@ -314,16 +314,18 @@ test("housing: which option fits, cost bars and lowest cost over the stay", asyn
   await page.click("#h-example");
   const pick = (q, v) => page.click(`label:has(> input[name="fq-${q}"][value="${v}"])`);
   await pick("years", "3");
-  // Example: on base $1,977, renting $1,868, buying $3,602 a month; BAH $1,959.
-  // Renting over 3 years: 1,650 x 12 x (1 + 1.03 + 1.0609) + 218 x 36 = 69,048; on base 1,977 x 36 = 71,172.
+  // Example for an O-1 without dependents at Colorado Springs, BAH $1,959: utilities $160, rent (1,959 - 160) x 0.95 = $1,700.
+  // Renting over 3 years: 1,700 x 12 x (1 + 1.03 + 1.0609) + 178 x 36 = 69,462; on base (1,959 + 18) x 36 = 71,172.
+  // $1,710 apart, under $50 a month, so it's a close call.
+  expect(await page.inputValue("#h-rent")).toBe("1700");
   await expect(page.locator("#fit-v")).toHaveText("Renting");
-  await expect(page.locator("#fit-s")).toContainText("About $2,124 less than living on base over 3 years");
+  await expect(page.locator("#fit-s")).toContainText("Close call: renting and living on base are within $1,710 over 3 years");
   await expect(page.locator("#fit-bars .fb-row")).toHaveCount(3);
   await pick("cash", "lt5"); await pick("stay", "maybe"); await pick("base", "no");
   await expect(page.locator("#fit-bars .fb-row.off")).toHaveCount(1);
   await expect(page.locator("#fit-s")).toContainText("less than buying");
   const notes = await page.locator("#fit-notes").innerText();
-  expect(notes).toContain("Buying needs about $12,750 at closing");
+  expect(notes).toContain("Buying needs about $12,900 at closing"); // 3% of a $430,000 example home
   expect(notes).toContain("SCRA lets you end a lease for PCS orders");
   expect(notes).toContain("left out because you said it isn't offered");
   await pick("years", "2");
@@ -382,6 +384,28 @@ test("printable summary: page order, key dates, bills, away list and card checkl
   expect(txt).toContain("Once a year");
   expect(txt).not.toMatch(/NaN|undefined/);
   expect(await doc.locator("a, button, input, select, textarea, summary, [onclick], [tabindex], [contenteditable]").count()).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test("housing example follows rank, dependents and destination", async ({ page }) => {
+  const { errors } = await open(page);
+  await setPay(page, [["grade", "E-3"]]);
+  await go(page, "housing");
+  await page.click('label:has(> input[name="q-house"][value="move"])');
+  await page.click("#h-example");
+  // E-3 without dependents at Colorado Springs: BAH $1,689, utilities $160, rent (1,689 - 160) x 0.95 = $1,450; home 1,450 x 12 x 21 = $365,000.
+  expect(await page.inputValue("#h-rent")).toBe("1450");
+  expect(await page.inputValue("#h-price")).toBe("365000");
+  await expect(page.locator("#h-flags")).toContainText("Example sized for an E-3 without dependents");
+  // Untouched example follows a new destination: Anniston, AL is far cheaper.
+  await page.selectOption("#h-mha", "AL001");
+  await expect.poll(() => page.inputValue("#h-rent")).not.toBe("1450");
+  expect(Number(await page.inputValue("#h-rent"))).toBeLessThan(1100);
+  // Once the user types their own rent, a later change leaves it alone.
+  await page.fill("#h-rent", "999");
+  await page.selectOption("#h-mha", "CA019");
+  await page.waitForTimeout(100);
+  expect(await page.inputValue("#h-rent")).toBe("999");
   expect(errors).toEqual([]);
 });
 

@@ -4,7 +4,7 @@
   (`git log -1 origin/main`). GitHub Pages deploys automatically on every push to main.
 - Build: `python build.py` assembles index.html from src/ and data/; `--check` fails if they differ.
   Edit src/ and data/, never index.html directly.
-- Tests: `npm test` = build check + 26 Playwright tests (pay/tax figures, state rules, household,
+- Tests: `npm test` = build check + 27 Playwright tests (pay/tax figures, state rules, household,
   checklists, Find a tool, privacy, jsPDF integrity, double-click, local dates, card credits,
   Free money/Example household, step flow, housing fit tool, Roth IRA, printable summary layout, no overflow at
   390/1366). All pass. The jsPDF path isn't covered offline (no local jsPDF); it was checked by hand with a local copy.
@@ -30,6 +30,9 @@
   member+spouse copies merged with two boxes). Then the details appendix. Works in screen, print, HTML file and jsPDF.
   Two design-review rounds (round 2: no criterion below 3; all its fixes applied, not re-reviewed). Still open: the
   site-wide `.kind.guide` tag stretches full width; the summary toolbar has two primary buttons.
+- Housing "Try an example" (6 Dec 2026) is sized to the member: BAH for their grade, dependents and destination
+  sets rent ((BAH - utilities) x 0.95, to $25), utilities scale with household size and local costs, home price is
+  21 x a year's rent, tax/insurance scale with price. An untouched example follows changes to rank or location.
 - Missing: the original docs/audit-log.md (never pushed; CLAUDE.md was rewritten short); no share/OG tags,
   canonical tag or favicon.
 - Next step: confirm the Amex figures on americanexpress.com (approve the site in the

@@ -44,5 +44,9 @@
   the same card and credit held by member and spouse is one row with two boxes. Why: the 13-card example was ~80 rows.
 - 2026-12-03: The printout never asks for account numbers, SSNs or passwords; the bill sheet asks for the last 4 only.
   Why: a printout can be lost; the site stores nothing.
+- 2026-12-06: Housing example numbers come from the member's own BAH at the destination, not fixed values. Why: BAH
+  is set from local rent and utilities for a typical home at that grade, so it's the most realistic yardstick that
+  needs no outside data or network. Home price uses one price-to-rent ratio (21, the old example's). Rejected:
+  live listings (network request; breaks the privacy rule); a per-area price table (no maintained free source).
 - Rule: never rerun .github/workflows/fetch-site.yml with an old URL; it overwrites
   index.html and would undo these changes.

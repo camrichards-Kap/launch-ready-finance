@@ -1979,6 +1979,7 @@ function onField(e){
   if(s==="q"&&f.startsWith("d_")){if(f==="d_none"&&el.checked){["d_student","d_auto","d_card","d_other"].forEach(x=>plan.q[x]=false)}else if(el.checked)plan.q.d_none=false}
   if(sec)touched[sec.dataset.sec]=true;
   if(k==="p.grade")fillYos();
+  if(["h.mha","p.mha","p.grade","p.deps","p.kids"].includes(k))setTimeout(refreshExampleHousing);
   if(k==="p.state")plan.p.stateManual=true;if(k==="p.stateCode"){plan.p.stateManual=false}if(k==="p.stateCode"||k==="p.mha"||k==="p.state")applyState();
   syncInputs(el);
   if(s==="q"||k==="h.escrow"||k==="p.live")renderAdaptive();
@@ -2330,7 +2331,7 @@ function calcCompare(){
     if(!has(plan.h.ptax))f.push(["warn","Add the property tax from the listing or county assessor; it isn't included yet."]);
     if(B.fee)f.push(["info",`VA funding fee of ${fmt(B.fee)} added to the loan.`]);}
   if(rent&&!rins)f.push(["info","Add a renters insurance quote to see your full renting cost."]);
-  if(LAST.exampleNote)f.unshift(["info","Example values for illustration only: not current prices, rates or quotes."]);
+  if(LAST.exampleNote){const E=LAST.exampleNote;f.unshift(["info",E.where?`Example sized for ${/^W/.test(E.who)?"a":"an"} ${E.who} at ${E.where} (BAH ${fmt(E.bah)}): rent a little under BAH after utilities, and a home at about 21 times a year's rent. Illustration only: not current listings, rates or quotes.`:"Example values for illustration only: not current prices, rates or quotes."])}
   flags("#h-flags",f);show($("#h-useWrap"),!!rent);
   return {cols,bah,code,B};
 }
@@ -2882,7 +2883,22 @@ function exampleBudget(){
   LAST.bEx=`Example for ${who} as ${g} at ${mhaName(mha)||"your station"}. ${quarters?"Housing is $0 because you're in government quarters":`Rent of ${fmt(n(b.rent))} is ${n(b.rent)<bah*0.9?"below":"near"} the ${deps?"with":"without"}-dependents BAH there (${fmt(bah)})`}; groceries follow USDA food-plan costs for ${adults} adult${adults>1?"s":""}${kids?` and ${kids} child${kids>1?"ren":""}`:""}; ${kids?(care>400*kids?"childcare assumes full-time care at military child development center rates":"childcare assumes a parent at home")+"; ":""}other lines are scaled to local costs, which run ${col>1.08?"above":col<0.92?"below":"near"} the national median. ${trimmed?" Even with investing paused and dining and the car trimmed, this household is stretched at this station; many families in that spot choose on-base housing (rent equals BAH and utilities are included), a longer commute or a second income.":""} Replace any line with your real numbers.`;
   syncInputs();recalc();
 }
-function exampleHousing(){Object.assign(plan.h,{rent:"1650",price:"425000",rate:"6.25",down:"0",loan:"va1",ptax:"2600",hins:"1900",hoa:"0",flood:"0",maint:"1",futUtil:"200",futRins:"18"});touched.hplan=true;LAST.exampleNote=true;syncInputs();recalc()}
+/* Example housing numbers sized to the member's BAH at the destination. BAH is set from local rent and utilities for a
+   typical home at that pay grade and dependency status, so it is the best yardstick for a realistic rental. */
+const EX_KEYS=["rent","price","rate","down","loan","ptax","hins","hoa","flood","maint","futUtil","futRins"];
+function exampleHousingValues(){
+  const code=housingMha(),g=plan.p.grade,deps=plan.p.deps==="1",kids=n(plan.p.kids),bah=bahFor(code,g,deps)||BAH_E5_MEDIAN;
+  const col=Math.min(1.6,Math.max(0.75,(bahFor(code,"E-5",true)||BAH_E5_MEDIAN)/BAH_E5_MEDIAN)),liv=1+(col-1)*0.5;
+  const r=(v,s)=>String(Math.max(0,Math.round(v/s)*s));
+  const util=Math.round(((deps?200:150)+25*Math.min(kids,4))*liv/10)*10; // more people, more utilities; about half as sensitive to local costs as rent
+  const rent=Math.max(500,Math.round((bah-util)*0.95/25)*25);             // a rental a little under BAH after utilities
+  const price=Math.max(100000,Math.round(rent*12*21/5000)*5000);         // homes at about 21 times a year's rent
+  return {v:{rent:String(rent),price:String(price),rate:"6.25",down:"0",loan:"va1",ptax:r(price*0.0061,50),hins:r(price*0.0045,50),hoa:"0",flood:"0",maint:"1",futUtil:String(util),futRins:deps?"22":"18"},
+    where:mhaName(code),who:`${g}${deps?" with dependents":" without dependents"}`,bah};
+}
+function exampleHousing(){const E=exampleHousingValues();Object.assign(plan.h,E.v);touched.hplan=true;LAST.exampleNote=E;LAST.exampleVals=Object.assign({},E.v);syncInputs();recalc()}
+/* If the example is still untouched, keep it in step with a new rank, dependents or destination. */
+function refreshExampleHousing(){const V=LAST.exampleVals;if(!V||!LAST.exampleNote)return;if(EX_KEYS.some(k=>plan.h[k]!==V[k])){LAST.exampleVals=null;return}exampleHousing()}
 
 /* ===== init ===== */
 function init(){
