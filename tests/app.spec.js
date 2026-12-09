@@ -225,13 +225,13 @@ test("privacy: no storage, cookies or network after a full run-through", async (
   expect(errors).toEqual([]);
 });
 
-/* Card-credit figures re-checked 8 Dec 2026 (see the "Credit card benefits" SOURCES row). */
-test("card guide: credit figures from the 8 Dec 2026 review", async ({ page }) => {
+/* Card-credit figures re-checked 9 Dec 2026 (see the "Credit card benefits" SOURCES row). */
+test("card guide: credit figures from the 9 Dec 2026 review", async ({ page }) => {
   await open(page, "briefing");
   const c = await page.evaluate(() => Object.fromEntries(CARDS.map(c => [c.id, {
     fee: c.fee, notes: c.notes || "", st: c.st || "o", src: c.src,
     ben: Object.fromEntries(c.ben.map(b => [b.id, b])) }])));
-  expect(await page.evaluate("BEN_VERIFIED")).toBe("8 Dec 2026");
+  expect(await page.evaluate("BEN_VERIFIED")).toBe("9 Dec 2026");
   // Corrections
   expect(c.surpass.fee).toBe(150);
   expect(c.surpass.notes).not.toMatch(/\$0 the first year/);
@@ -256,7 +256,7 @@ test("card guide: credit figures from the 8 Dec 2026 review", async ({ page }) =
     ["gold", "dining", 120], ["gold", "dunkin", 84], ["aspire", "resort", 400], ["csr", "edit", 500], ["csp", "hotel", 100], ["vx", "travel", 300]])
     expect(c[card].ben[id].amt, `${card}.${id}`).toBe(amt);
   // The guide renders the new items and the review date
-  await expect(page.locator("#bver")).toHaveText("8 Dec 2026");
+  await expect(page.locator("#bver")).toHaveText("9 Dec 2026");
   const guide = await page.locator(".bcat-d").allTextContents();
   expect(guide.join(" ")).toContain("Disney Streaming Credit");
   expect(guide.join(" ")).toContain("JSX credit");
@@ -288,13 +288,35 @@ test("Core three and Max-credit household presets; free nights and companion tic
   await expect(page.locator("#bc-certs")).toContainText("2 free nights · 1 companion ticket a year");
   await expect(page.locator("#bc-flags")).toContainText("13 cards between them");
   // Adding a card with an unconfirmed military waiver counts its fee
-  await page.fill("#cardSearch", "Atmos Rewards Ascent"); await page.click("#cardAdd");
+  // Cards are chosen from a pick list grouped by issuer; choosing one adds it
+  expect(await page.locator("#cardPick option").count()).toBe(await page.evaluate("CARDS.length") + 1);
+  expect(await page.locator("#cardPick optgroup").evaluateAll(g => g.map(x => x.label))).toEqual(["American Express", "Chase", "Bank of America", "Capital One", "Citi"]);
+  await page.selectOption("#cardPick", "ascent");
+  await expect(page.locator("#cardPick")).toHaveValue("");
+  await expect(page.locator("#cardAdd")).toBeHidden();
   c = await page.evaluate("LAST.cards");
   expect(c.fees).toBe(95);
   expect(c.ck.companion).toBe(2);
   // The guide lists certificates in their own section
   const certs = await page.locator('.bcat-d[data-cat="certs"]').textContent();
-  for (const s of ["Hilton Honors American Express Aspire", "Delta SkyMiles Platinum", "Marriott Bonvoy Boundless", "IHG One Rewards Premier", "World of Hyatt", "Travel Together Ticket"]) expect(certs).toContain(s);
+  for (const s of ["Hilton Honors American Express Aspire", "Delta SkyMiles Platinum", "Marriott Bonvoy Boundless", "IHG One Rewards Premier", "World of Hyatt", "Travel Together Ticket", "The Ritz-Carlton Credit Card"]) expect(certs).toContain(s);
+  // Ritz-Carlton: $300 airline credit counts, the 85,000-point night is a certificate, the fee is assumed waived
+  await page.evaluate(() => { plan.cards = []; renderCards(); recalcCards(); });
+  await page.selectOption("#cardPick", "ritz");
+  c = await page.evaluate("LAST.cards");
+  expect(c).toMatchObject({ year: 330, fees: 0, feesStd: 450, ck: { night: 1, companion: 0 } });
+  expect(errors).toEqual([]);
+});
+
+test("referral links are disclosed, marked sponsored and open the issuer's site", async ({ page }) => {
+  const { errors } = await open(page, "briefing");
+  await expect(page.locator("#bref .ref-disc")).toContainText("my referral links");
+  await expect(page.locator("#bref .ref-disc")).toContainText("may earn points");
+  const links = await page.locator("#bref .reflist a").evaluateAll(a => a.map(x => ({ host: new URL(x.href).hostname, rel: x.rel, target: x.target })));
+  expect(links.map(l => l.host)).toEqual(["americanexpress.com", "americanexpress.com", "americanexpress.com", "www.referyourchasecard.com", "www.referyourchasecard.com"]);
+  for (const l of links) { expect(l.rel).toContain("sponsored"); expect(l.rel).toContain("noopener"); expect(l.target).toBe("_blank"); }
+  // The disclosure comes before the first link
+  expect(await page.evaluate(() => !!(document.querySelector("#bref .ref-disc").compareDocumentPosition(document.querySelector("#bref .reflist a")) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   expect(errors).toEqual([]);
 });
 

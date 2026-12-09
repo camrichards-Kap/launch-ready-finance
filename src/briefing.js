@@ -1,5 +1,5 @@
 /* =====================================================================
-   BENEFITS DATA — maintainable block. Verified 8 Dec 2026.
+   BENEFITS DATA — maintainable block. Verified 9 Dec 2026.
    pp: per-period amount when it isn't amt ÷ periods · dec: extra in December
    cert: "night" | "companion" (a certificate, never a dollar amount) · when: how and when it arrives
    st: "o" official issuer page · "s" reputable secondary · "v" needs verification
@@ -7,7 +7,7 @@
    grp: overlap group across the household (see GROUPS)
    quant:false → shown as an advantage, never a dollar amount
    ===================================================================== */
-const BEN_VERIFIED="8 Dec 2026";
+const BEN_VERIFIED="9 Dec 2026";
 const GROUPS={
   ge:{label:"Global Entry / TSA PreCheck",mode:"person",note:"One application fee per person every 4–5 years, whichever card pays it."},
   clear:{label:"CLEAR+ membership",mode:"person",note:"One membership per person; a second card's CLEAR credit only helps if it covers a family member's plan."},
@@ -114,6 +114,15 @@ const CARDS=[
   ben:[A("fna","Marriott Free Night Award, up to 35,000 points",{cert:"night",when:"After each account anniversary (up to 8 weeks); expires 12 months after it posts."}),A("status","Marriott Bonvoy Silver Elite",{grp:"status",st:"s"})]},
  {id:"ihg",issuer:"chase",name:"IHG One Rewards Premier",fee:150,auFee:0,mil:"mla-scra",src:"https://creditcards.chase.com/travel-credit-cards/ihg-rewards-club/premier",
   ben:[A("fn","IHG anniversary free night, up to 50,000 points",{cert:"night",when:"On each account anniversary; use it within 12 months. You can add your own points for a pricier hotel."}),A("status","IHG One Rewards Platinum Elite",{grp:"status",st:"s"})]},
+ {id:"ritz",issuer:"chase",name:"The Ritz-Carlton Credit Card",fee:450,auFee:0,mil:"mla-scra",src:"https://marriott.chase.com/ritz-carlton/benefits",
+  notes:"Closed to new applicants since 2018. Review sites report you get it by asking Chase to switch a Marriott Bonvoy Bold, Boundless or Bountiful you've held at least 12 months; Chase doesn't publish the rule. The $450 fee and no-fee authorized users are also from review sites. Since 15 Jan 2026 lounge visits include 2 free guests, then $27 each. The military fee waiver depends on when the original account was opened; confirm with Chase.",
+  ben:[B("air","Airline incidentals credit",300,"a",{grp:"airline",note:"Per calendar year on lounge passes, seat upgrades, bags and in-flight purchases, not tickets. Not automatic: call Chase within 4 billing cycles of the purchase."}),
+   B("ge","Global Entry",120,"y4",{grp:"ge"}),
+   A("fna","Marriott Free Night Award, up to 85,000 points",{cert:"night",when:"Up to 8 weeks after each account anniversary; you can add up to 25,000 of your own points for a pricier hotel."}),
+   A("club","Three Club Level upgrade certificates a year",{note:"On paid Ritz-Carlton stays of up to 7 nights; book by phone."}),
+   A("prop","Ritz-Carlton / St. Regis property credit: up to $100 per stay",{grp:"hotel",note:"Paid stays of 2 nights or more; covers dining, spa and recreation."}),
+   A("lounge","Priority Pass Select and Chase Sapphire Lounges",{grp:"lounge",note:"Two free guests per visit. Authorized users get their own access."}),
+   A("status","Marriott Bonvoy Gold Elite",{grp:"status",note:"Platinum after $75,000 of spending in a calendar year."})]},
  {id:"ba",issuer:"chase",name:"British Airways Visa Signature",fee:95,auFee:0,mil:"mla-scra",src:"https://creditcards.chase.com/travel-credit-cards/british-airways",
   ben:[A("tt","Travel Together Ticket",{cert:"companion",when:"After $30,000 of spending in a calendar year, one a year. A companion joins your British Airways, Iberia or Aer Lingus award flight in any cabin; you pay full taxes and carrier fees. Use within 2 years."})]},
  {id:"united",issuer:"chase",name:"United Explorer Card",fee:150,auFee:0,mil:"mla-scra",src:"https://creditcards.chase.com/travel-credit-cards/united/united-explorer",
@@ -134,7 +143,7 @@ const CARDS=[
  {id:"summit",issuer:"bofa",name:"Atmos Rewards Summit Visa Infinite",fee:395,auFee:0,mil:"unk",src:"https://www.bankofamerica.com/credit-cards/products/alaska-airlines-infinite-credit-card/",
   ben:[A("gca","25,000-point Global Companion Award",{cert:"companion",when:"Every account anniversary; a 100,000-point award after $60,000 of spending in a year. Covers a companion's award ticket on Alaska, Hawaiian or oneworld partners up to that many points; unused value is lost.",st:"s"})]}
 ];
-const SHORT={deltaplat:"Delta Platinum",boundless:"Marriott Boundless",ihg:"IHG Premier",ba:"British Airways",ascent:"Atmos Ascent",summit:"Atmos Summit",plat:"Platinum",schwab:"Schwab Platinum",gold:"Gold",aspire:"Hilton Aspire",surpass:"Hilton Surpass",brilliant:"Marriott Brilliant",deltares:"Delta Reserve",bcp:"Blue Cash Preferred",csr:"Sapphire Reserve",csp:"Sapphire Preferred",cfu:"Freedom Unlimited",cff:"Freedom Flex",hyatt:"World of Hyatt",united:"United Explorer",vx:"Venture X",strata:"Strata Premier"};
+const SHORT={ritz:"Ritz-Carlton",deltaplat:"Delta Platinum",boundless:"Marriott Boundless",ihg:"IHG Premier",ba:"British Airways",ascent:"Atmos Ascent",summit:"Atmos Summit",plat:"Platinum",schwab:"Schwab Platinum",gold:"Gold",aspire:"Hilton Aspire",surpass:"Hilton Surpass",brilliant:"Marriott Brilliant",deltares:"Delta Reserve",bcp:"Blue Cash Preferred",csr:"Sapphire Reserve",csp:"Sapphire Preferred",cfu:"Freedom Unlimited",cff:"Freedom Flex",hyatt:"World of Hyatt",united:"United Explorer",vx:"Venture X",strata:"Strata Premier"};
 const shortName=h=>SHORT[h.card]||h.name;
 CARDS.forEach(c=>{if(c.benFrom){const b=CARDS.find(x=>x.id===c.benFrom);c.ben=b.ben.map(x=>Object.assign({},x)).concat(c.extra||[])}});
 const MIL_TXT={"mla-scra":"Amex and Chase waive consumer-card fees for MLA-covered borrowers; check your statement.",
@@ -257,10 +266,15 @@ const egg=(()=>{
 
 function initBriefing(){
   renderCardGuide();
-  $("#cardList").innerHTML=CARDS.map(c=>`<option value="${esc(c.name)}">`).join("");
-  const find=q=>{q=q.trim().toLowerCase();if(!q)return null;return CARDS.find(c=>c.name.toLowerCase()===q)||CARDS.find(c=>c.name.toLowerCase().includes(q))||null};
-  const add=()=>{const c=find($("#cardSearch").value);if(c){addCard(c.id);$("#cardSearch").value=""}else if($("#cardSearch").value.trim()){flags("#bc-flags",[["info","That card isn't in the list yet. The list covers the premium Amex, Chase, Capital One and Citi cards with recurring credits."]]);show($("#calcOut"),true)}$("#cardSearch").focus()};
-  $("#cardAdd").addEventListener("click",add);$("#cardSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();add()}});
+  const ISSUERS=[["amex","American Express"],["chase","Chase"],["bofa","Bank of America"],["capone","Capital One"],["citi","Citi"]];
+  const pick=$("#cardPick");
+  pick.insertAdjacentHTML("beforeend",ISSUERS.map(([k,l])=>`<optgroup label="${l}">${CARDS.filter(c=>c.issuer===k).sort((x,y)=>shortName({card:x.id,name:x.name}).localeCompare(shortName({card:y.id,name:y.name}))).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</optgroup>`).join(""));
+  let byKey=false;
+  const add=()=>{if(pick.value){addCard(pick.value);pick.value=""}show($("#cardAdd"),false)};
+  pick.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();add()}else byKey=true});
+  pick.addEventListener("pointerdown",()=>{byKey=false});
+  pick.addEventListener("change",()=>{if(!byKey)add();else show($("#cardAdd"),!!pick.value)});
+  $("#cardAdd").addEventListener("click",add);
   $("#cardMax").addEventListener("click",maxHousehold);$("#cardsMore").addEventListener("click",()=>{const b=$("#cardsList");if(b.dataset.all)delete b.dataset.all;else b.dataset.all="1";renderCards()});$("#cardCore").addEventListener("click",coreThree);
   $("#cardsList").addEventListener("change",onCardField);
   $("#cardsList").addEventListener("click",e=>{const rm=e.target.closest("[data-ccrm]");if(rm){pressPreset(null);plan.cards.splice(+rm.dataset.ccrm,1);renderCards();recalcCards()}});

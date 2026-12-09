@@ -927,8 +927,8 @@ M0 296 C60 288 120 300 180 292 C240 286 300 298 360 292 C420 288 480 300 540 292
     <div class="panel" data-sec="briefing">
       <div class="panel-in one">
         <div class="actions bc-actions">
-          <label class="field" style="flex-direction:row;align-items:center;gap:8px;flex:1;min-width:220px"><span class="sr" id="l-cardsearch">Find a card</span><input type="text" id="cardSearch" placeholder="Type a card: Platinum, Gold, Sapphire, Aspire…" list="cardList" aria-labelledby="l-cardsearch"><datalist id="cardList"></datalist></label>
-          <button class="btn sm primary" id="cardAdd" type="button">Add</button><button class="btn sm" id="cardCore" type="button" aria-pressed="false">Core three</button><button class="btn sm" id="cardMax" type="button" aria-pressed="false">Max-credit household</button>
+          <label class="field" style="flex-direction:row;align-items:center;gap:8px;flex:1;min-width:220px"><span class="sr" id="l-cardpick">Choose a card to add</span><select id="cardPick" aria-labelledby="l-cardpick"><option value="">Choose a card to add…</option></select></label>
+          <button class="btn sm primary" id="cardAdd" type="button" hidden>Add</button><button class="btn sm" id="cardCore" type="button" aria-pressed="false">Core three</button><button class="btn sm" id="cardMax" type="button" aria-pressed="false">Max-credit household</button>
         </div>
         <div class="readout bc-lead bc-ghost" id="cards-empty"><div class="k">Food and shopping money, per month</div><div class="v">$0</div><div class="s">Add your first card, or load a setup: <b>Core three</b> is one member with a Platinum, a Gold and a no-fee starter card; <b>Max-credit household</b> is a couple with 13 cards. Add each separate account once; authorized-user cards share the main account's credits, so leave them out.</div></div>
         <div class="result" id="calcOut" hidden>
@@ -947,6 +947,22 @@ M0 296 C60 288 120 300 180 292 C240 286 300 298 360 292 C420 288 480 300 540 292
           <p class="hint">Credits are per card account and reset monthly, quarterly or yearly; they don't roll over. Amounts are each card's current maximum, so the total only matters if you'd spend it anyway. Fees assume the MLA waiver American Express and Chase give active-duty members on consumer cards; Capital One doesn't waive. Lounges, status and points aren't counted.</p>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- 3b. Referral links (disclosed) -->
+  <div class="section" id="bref">
+    <h2>Want one of these cards?</h2>
+    <div class="refbox">
+      <p class="ref-disc">No pressure. If you were going to open one anyway, these are my referral links: I may earn points if you're approved, and it costs you nothing.</p>
+      <div class="reflist">
+        <a class="btn sm" href="https://americanexpress.com/en-us/referral/gold-card?ref=CAMERRFWC1&amp;XL=MIMNS" target="_blank" rel="sponsored noopener noreferrer">Amex Gold</a>
+        <a class="btn sm" href="https://americanexpress.com/en-us/referral/blue-cash-preferred-credit-card?ref=CAMERRbFHT&amp;XL=MIMNS" target="_blank" rel="sponsored noopener noreferrer">Blue Cash Preferred</a>
+        <a class="btn sm" href="https://americanexpress.com/en-us/referral/all-cards?ref=CAMERR41v5&amp;XL=MIMNS" target="_blank" rel="sponsored noopener noreferrer">Any other Amex</a>
+        <a class="btn sm" href="https://www.referyourchasecard.com/19y/KDQBAJUMAO" target="_blank" rel="sponsored noopener noreferrer">Chase Sapphire</a>
+        <a class="btn sm" href="https://www.referyourchasecard.com/18n/HX5EU53GAN" target="_blank" rel="sponsored noopener noreferrer">Chase Freedom</a>
+      </div>
+      <p class="hint">Each link shows the current welcome offer. Offers change, so it's worth a glance at the public one too.</p>
     </div>
   </div>
 

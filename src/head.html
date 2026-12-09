@@ -440,6 +440,7 @@ body.zooming{overflow:hidden}
 #bcalc .readout.bc-ghost .v{color:var(--ink-3)}
 .readout.bc-ghost .s{font-size:.94rem}
 #bcalc .bc-actions .btn{min-height:44px}
+#cardPick{min-height:44px;flex:1 1 0;width:0;min-width:0;max-width:100%;font-size:1rem;text-overflow:ellipsis}
 .bc-more{display:none}
 #bcalc .flags{gap:6px}
 #bcalc .flag{background:none;padding:2px 0;font-size:.94rem;color:var(--ink-2)}
@@ -474,6 +475,10 @@ table.t.bc td.n{font-family:var(--f-body,inherit);font-variant-numeric:tabular-n
 .bc-cn span{white-space:nowrap}
 #bcalc .readout .k{font-size:.75rem}
 .bc-cn .sep{font-style:normal}
+.refbox{display:flex;flex-direction:column;gap:12px;max-width:66ch}
+.ref-disc{margin:0;color:var(--ink-2)}
+.reflist{display:flex;flex-wrap:wrap;gap:8px}
+.reflist .btn{min-height:44px}
 @media (max-width:560px){.bc-cn{flex-basis:100%;font-size:.875rem}.bc-cn .sep{display:none}.bc-cn span{display:block}}
 .bc-certs>p.hint:only-of-type{font-size:.9375rem}
 #bcalc .chip{border-radius:6px}#bcalc .chip select{border-radius:4px;min-height:40px}#bcalc .chip button{min-width:40px;min-height:40px}
@@ -489,7 +494,7 @@ table.t.bc td.n{font-family:var(--f-body,inherit);font-variant-numeric:tabular-n
   #cardsList.clip .chip:nth-child(n+5){display:none}
   .bc-more{display:inline-flex;align-self:flex-start;min-height:40px}
   #bcalc .bc-actions{display:flex;flex-wrap:wrap;gap:8px}
-  #bcalc .bc-actions .field{flex:1 1 calc(100% - 90px)!important;min-width:0!important}
+  #bcalc .bc-actions .field{flex:1 1 100%!important;min-width:0!important}
   #bcalc .bc-actions #cardCore{flex:1 1 0;min-width:0;padding-inline:10px;white-space:nowrap}#bcalc .bc-actions #cardMax{flex:1.7 1 0;min-width:0;padding-inline:10px;white-space:nowrap}
   #bcalc .readout.bc-lead .v{font-size:2.2rem}}
 .callout-mini{padding:12px 16px;border-radius:var(--r);background:var(--accent-bg);color:var(--ink-2);font-size:.92rem;max-width:72ch}

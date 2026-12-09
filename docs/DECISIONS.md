@@ -63,3 +63,13 @@
   Companion Pass is left out (earned by flying; rules change in 2027).
 - 2026-12-08: Bank of America (Atmos) cards use mil:"unk": the fee counts until the issuer's
   waiver policy is confirmed.
+- 2026-12-09: Cards are added from a native pick list grouped by issuer, not a type-in box.
+  Why: on phones the type-ahead hid most of the options. Touch or mouse adds on choice; the
+  keyboard waits for Enter or the Add button, so arrowing through the list adds nothing.
+- 2026-12-09: Added The Ritz-Carlton Credit Card (Chase). Credits and the 85,000-point night
+  are from Chase's benefits page; the $450 fee and the product-change route are secondary.
+- 2026-12-09: Referral links (Amex Gold, Blue Cash Preferred and all Amex cards; Chase Sapphire and Freedom) sit in their own block
+  after the calculator, under a disclosure that the site's builder may earn points, with
+  rel="sponsored". No welcome-offer numbers are printed: they change and weren't verified.
+  Why: the site's honesty rule; an undisclosed referral would undercut the Sources statuses.
+- 2026-12-09: Referral block rewritten in a casual first-person voice ("Want one of these cards?"); the one-line disclosure stays above the links.
