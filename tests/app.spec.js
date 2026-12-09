@@ -225,13 +225,13 @@ test("privacy: no storage, cookies or network after a full run-through", async (
   expect(errors).toEqual([]);
 });
 
-/* Card-credit figures re-checked 3 Dec 2026 (see the "Credit card benefits" SOURCES row). */
-test("card guide: credit figures from the 3 Dec 2026 review", async ({ page }) => {
+/* Card-credit figures re-checked 8 Dec 2026 (see the "Credit card benefits" SOURCES row). */
+test("card guide: credit figures from the 8 Dec 2026 review", async ({ page }) => {
   await open(page, "briefing");
   const c = await page.evaluate(() => Object.fromEntries(CARDS.map(c => [c.id, {
     fee: c.fee, notes: c.notes || "", st: c.st || "o", src: c.src,
     ben: Object.fromEntries(c.ben.map(b => [b.id, b])) }])));
-  expect(await page.evaluate("BEN_VERIFIED")).toBe("3 Dec 2026");
+  expect(await page.evaluate("BEN_VERIFIED")).toBe("8 Dec 2026");
   // Corrections
   expect(c.surpass.fee).toBe(150);
   expect(c.surpass.notes).not.toMatch(/\$0 the first year/);
@@ -256,28 +256,45 @@ test("card guide: credit figures from the 3 Dec 2026 review", async ({ page }) =
     ["gold", "dining", 120], ["gold", "dunkin", 84], ["aspire", "resort", 400], ["csr", "edit", 500], ["csp", "hotel", 100], ["vx", "travel", 300]])
     expect(c[card].ben[id].amt, `${card}.${id}`).toBe(amt);
   // The guide renders the new items and the review date
-  await expect(page.locator("#bver")).toHaveText("3 Dec 2026");
+  await expect(page.locator("#bver")).toHaveText("8 Dec 2026");
   const guide = await page.locator(".bcat-d").allTextContents();
   expect(guide.join(" ")).toContain("Disney Streaming Credit");
   expect(guide.join(" ")).toContain("JSX credit");
 });
 
-test("Free money is one single member; Example household is a couple with 13 cards", async ({ page }) => {
+test("Core three and Max-credit household presets; free nights and companion tickets", async ({ page }) => {
   const { errors } = await open(page, "briefing");
-  const owners = () => page.evaluate("plan.cards.map(h=>h.owner)");
-  await page.click("#cardFree");
-  expect(await owners()).toEqual(["me", "me", "me", "me"]);
+  await expect(page.locator("#cardFree")).toHaveCount(0);
+  const cards = () => page.evaluate("plan.cards.map(h=>h.card+':'+h.owner)");
+  await page.click("#cardCore");
+  expect(await cards()).toEqual(["plat:me", "gold:me", "cfu:me"]);
   let c = await page.evaluate("LAST.cards");
-  expect(c.food).toBe(2524);           // Plat 900 + Schwab 900 + Gold 424 + CSR dining 300
-  expect(c.fees).toBe(0);
-  await expect(page.locator("#bc-flags")).toContainText("One service member, single");
-  await page.click("#cardExample");
-  const o = await owners();
+  expect(c.food).toBe(1324);           // Plat Uber 200 + Resy 400 + lulu 300, Gold 424
+  expect(c.fees).toBe(0);              // Amex waiver; Freedom Unlimited has no fee
+  await expect(page.locator("#bc-flags")).toContainText("Core three:");
+  // The monthly average is explained, and each card's payout is shown per period
+  await expect(page.locator("#bc-foodsub")).toContainText("$1,324 a year ÷ 12");
+  const uber = page.locator("#bc-table tbody tr", { hasText: "Uber / Uber Eats" });
+  await expect(uber).toContainText("Platinum $15/mo ($35 in Dec)");
+  await expect(uber).toContainText("Gold $10/mo");
+  await expect(page.locator("#bc-certs")).toContainText("None on these cards");
+  await page.click("#cardMax");
+  const o = await cards();
   expect(o.length).toBe(13);
-  expect(o.filter(x => x === "spouse").length).toBe(7);
+  expect(o.filter(x => x.endsWith(":spouse")).length).toBe(7);
   c = await page.evaluate("LAST.cards");
-  expect(c.fees).toBe(0);              // every card in the example is fee-waived on active duty
+  expect(c.fees).toBe(0);
+  expect(c.ck).toEqual({ night: 2, companion: 1 });   // Aspire, Brilliant; Delta Reserve
+  await expect(page.locator("#bc-certs")).toContainText("2 free nights · 1 companion ticket a year");
   await expect(page.locator("#bc-flags")).toContainText("13 cards between them");
+  // Adding a card with an unconfirmed military waiver counts its fee
+  await page.fill("#cardSearch", "Atmos Rewards Ascent"); await page.click("#cardAdd");
+  c = await page.evaluate("LAST.cards");
+  expect(c.fees).toBe(95);
+  expect(c.ck.companion).toBe(2);
+  // The guide lists certificates in their own section
+  const certs = await page.locator('.bcat-d[data-cat="certs"]').textContent();
+  for (const s of ["Hilton Honors American Express Aspire", "Delta SkyMiles Platinum", "Marriott Bonvoy Boundless", "IHG One Rewards Premier", "World of Hyatt", "Travel Together Ticket"]) expect(certs).toContain(s);
   expect(errors).toEqual([]);
 });
 
@@ -360,7 +377,7 @@ test("printable summary: page order, key dates, bills, away list and card checkl
   const { errors } = await open(page);
   await setPay(page, [["les", "4000"]]);
   await go(page, "wealth"); await page.fill("#ira-amt", "250");
-  await page.evaluate(() => exampleHousehold());
+  await page.evaluate(() => maxHousehold());
   await go(page, "summary");
   const S = await page.evaluate(() => { const s = buildSummary(); return { titles: s.sections.map(x => x.title), pages: s.sections.filter(x => x.page).map(x => x.title), steps: s.sections.find(x => x.type === "steps").steps.length, dates: s.sections.find(x => x.type === "dates").dates.map(d => d[0]) }; });
   expect(S.titles.slice(0, 9)).toEqual(["At a glance", "Do these next", "Key dates", "Free help", "Monthly money map", "Who pays what", "If you're away or something happens", "Questions to bring", "Decisions and notes"]);
@@ -382,6 +399,8 @@ test("printable summary: page order, key dates, bills, away list and card checkl
   const txt = await page.evaluate("summaryText()");
   expect(txt).toContain("[ ][ ] Platinum: Uber Cash ($35 in Dec), $15 a month (Both)");
   expect(txt).toContain("Once a year");
+  expect(txt).toContain("Hilton Free Night Reward");
+  expect(txt).toContain("1 companion ticket");
   expect(txt).not.toMatch(/NaN|undefined/);
   expect(await doc.locator("a, button, input, select, textarea, summary, [onclick], [tabindex], [contenteditable]").count()).toBe(0);
   expect(errors).toEqual([]);

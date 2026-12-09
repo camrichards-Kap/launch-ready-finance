@@ -894,7 +894,7 @@ M0 296 C60 288 120 300 180 292 C240 286 300 298 360 292 C420 288 480 300 540 292
 
   <!-- 2. The benefits -->
   <div class="section" id="bben">
-    <h2>Four kinds of value</h2>
+    <h2>Five kinds of value</h2>
     <div class="grid2 bcats">
       <div class="bcat"><div class="bcat-n">01</div><h3>Cash back &amp; credits</h3>
         <p>Monthly and quarterly credits for dining, Uber, streaming, airline fees and more. They reset and expire on a schedule, so they only count if you use them on things you'd buy anyway.</p>
@@ -902,13 +902,17 @@ M0 296 C60 288 120 300 180 292 C240 286 300 298 360 292 C420 288 480 300 540 292
         <details class="more"><summary>See details</summary><div class="bcat-d" data-cat="credits"></div></details></div>
       <div class="bcat"><div class="bcat-n">02</div><h3>Travel perks</h3>
         <p>Airport lounges, hotel elite status, free-night certificates and travel protections. Valuable when you travel, worth nothing when you don't, so they're shown as advantages rather than dollars.</p>
-        <p class="bcat-ex">Hilton Aspire: Diamond status and a free weekend night every year, plus up to $400 in resort credits and $200 toward flights.</p>
+        <p class="bcat-ex">Hilton Aspire: Diamond status, up to $400 in Hilton resort credits and $200 toward flights each year.</p>
         <details class="more"><summary>See details</summary><div class="bcat-d" data-cat="travel"></div></details></div>
-      <div class="bcat"><div class="bcat-n">03</div><h3>Points &amp; miles</h3>
+      <div class="bcat bcat-hero"><div class="bcat-n">03</div><h3>Free nights &amp; companion tickets</h3>
+        <p>Some cards hand you a free hotel night or a companion airfare every year, often worth more than the annual fee by itself. They aren't cash, so they're counted separately, never added to the dollar totals.</p>
+        <p class="bcat-ex">Hilton Aspire: a free night at almost any Hilton every year, plus up to two more with spending. Delta Reserve: a round-trip companion ticket in First, Comfort or Main each year for just the taxes.</p>
+        <details class="more"><summary>See every card with one</summary><div class="bcat-d" data-cat="certs"></div></details></div>
+      <div class="bcat"><div class="bcat-n">04</div><h3>Points &amp; miles</h3>
         <p>Your points may be worth more when transferred to an eligible airline or hotel partner than when redeemed at a fixed rate. Compare the cash price, points required, transfer ratio and additional fees before booking.</p>
         <p class="bcat-ex">A reliable floor: about 1¢ a point through the issuer's travel portal, or 1.1¢ in cash through the Schwab Platinum. A good partner award can beat that.</p>
         <details class="more"><summary>See details</summary><div class="bcat-d" data-cat="points"></div></details></div>
-      <div class="bcat"><div class="bcat-n">04</div><h3>Military advantages</h3>
+      <div class="bcat"><div class="bcat-n">05</div><h3>Military advantages</h3>
         <p>Two laws, the SCRA and the MLA, limit what lenders can charge service members. On top of them, American Express and Chase waive annual fees on consumer cards for eligible active-duty members and, at Amex, their MLA-covered spouses. Not every issuer, card, spouse or authorized user qualifies.</p>
         <p class="bcat-ex">Verify it: check your statement for a $0 fee, or ask the issuer. <a href="https://www.americanexpress.com/us/help-support/service-members-civil-relief/" target="_blank" rel="noopener">Amex policy</a> · <a href="https://www.chase.com/digital/military/scra" target="_blank" rel="noopener">Chase SCRA</a></p>
         <details class="more"><summary>See details</summary><div class="bcat-d" data-cat="military"></div></details></div>
@@ -919,23 +923,24 @@ M0 296 C60 288 120 300 180 292 C240 286 300 298 360 292 C420 288 480 300 540 292
   <!-- 3. Calculator -->
   <div class="section" id="bcalc">
     <h2>What are your cards leaving on the table?</h2>
-    <p class="muted" style="max-width:66ch">Add the cards your household holds. The running total shows the everyday credits (Uber, lululemon, Resy, travel) you could be putting toward costs you already pay each month.</p>
+    <p class="muted" style="max-width:66ch">Add the cards your household holds. The totals show the credits you could put toward food, shopping and travel you already pay for, plus any free nights and companion tickets your cards earn.</p>
     <div class="panel" data-sec="briefing">
       <div class="panel-in one">
         <div class="actions bc-actions">
           <label class="field" style="flex-direction:row;align-items:center;gap:8px;flex:1;min-width:220px"><span class="sr" id="l-cardsearch">Find a card</span><input type="text" id="cardSearch" placeholder="Type a card: Platinum, Gold, Sapphire, Aspire…" list="cardList" aria-labelledby="l-cardsearch"><datalist id="cardList"></datalist></label>
-          <button class="btn sm primary" id="cardAdd" type="button">Add</button><button class="btn sm" id="cardFree" type="button" aria-pressed="false">Free money button</button><button class="btn sm" id="cardExample" type="button" aria-pressed="false">Example household</button>
+          <button class="btn sm primary" id="cardAdd" type="button">Add</button><button class="btn sm" id="cardCore" type="button" aria-pressed="false">Core three</button><button class="btn sm" id="cardMax" type="button" aria-pressed="false">Max-credit household</button>
         </div>
-        <div class="readout bc-lead bc-ghost" id="cards-empty"><div class="k">Food and shopping money, per month</div><div class="v">$0</div><div class="s">Add your first card, or tap Free money to see a single member's four-card setup. Add each separate account once; authorized-user cards share the main account's credits, so leave them out.</div></div>
+        <div class="readout bc-lead bc-ghost" id="cards-empty"><div class="k">Food and shopping money, per month</div><div class="v">$0</div><div class="s">Add your first card, or load a setup: <b>Core three</b> is one member with a Platinum, a Gold and a no-fee starter card; <b>Max-credit household</b> is a couple with 13 cards. Add each separate account once; authorized-user cards share the main account's credits, so leave them out.</div></div>
         <div class="result" id="calcOut" hidden>
           <div class="grid3">
-            <div class="readout bc-lead"><div class="k">Food and shopping money, per month</div><div class="v" id="bc-food">—</div><div class="s" id="bc-foodsub">Uber Eats, Resy, dining and lululemon credits</div></div>
-            <div class="readout"><div class="k">All everyday credits, per month</div><div class="v" id="bc-month">—</div><div class="s">adds travel credits · <span id="bc-year">—</span> a year in all credits<span id="bc-yearsub" hidden></span></div></div>
+            <div class="readout bc-lead"><div class="k">Food and shopping money, average per month</div><div class="v" id="bc-food">—</div><div class="s" id="bc-foodsub">Uber Eats, Resy, dining and lululemon credits</div></div>
+            <div class="readout"><div class="k">Food, shopping and travel, average per month</div><div class="v" id="bc-month">—</div><div class="s"><span id="bc-yearsub">—</span> a year ÷ 12. Every credit on these cards, including memberships and one-off perks: <span id="bc-year">—</span> a year.</div></div>
             <div class="readout"><div class="k">Annual fees</div><div class="v" id="bc-fees">—</div><div class="s" id="bc-feesub"></div></div>
           </div>
           <div class="bc-yours"><div id="cardsList" class="chips"></div>
           <button class="btn sm ghost bc-more" id="cardsMore" type="button" aria-expanded="false" aria-controls="cardsList" hidden>Show all cards</button></div>
           <div class="tbl"><table class="t cmp bc" id="bc-table"></table></div>
+          <div class="bc-certs" id="bc-certs"></div>
           <div class="flags" id="bc-flags"></div>
           <details class="more"><summary>Everything else these cards include</summary><div id="bc-other" class="bcat-d bc-other" style="margin-top:8px"></div></details>
           <label class="check" style="margin-top:4px"><input type="checkbox" id="bc-nowaiver" data-k="q.noWaiver"> <span>Count annual fees (not on active duty, or the issuer hasn't waived them)</span></label>

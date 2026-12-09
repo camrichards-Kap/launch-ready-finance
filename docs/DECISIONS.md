@@ -50,3 +50,16 @@
   live listings (network request; breaks the privacy rule); a per-area price table (no maintained free source).
 - Rule: never rerun .github/workflows/fetch-site.yml with an old URL; it overwrites
   index.html and would undo these changes.
+- 2026-12-08: Free money / Example household replaced by two named presets: Core three
+  (Platinum, Gold, no-fee Freedom Unlimited) and Max-credit household (the same 13-card
+  couple). Why: "Free money" showed $43/month for Uber with no visible math. Supersedes the
+  2026-12-03 Free money entry.
+- 2026-12-08: Monthly figures are labeled "average per month" and every table row lists each
+  card's real payout (e.g. "$15/mo ($35 in Dec)"); tiles show "$X a year ÷ 12". The second tile
+  is food + shopping + travel, so it always contains the first.
+- 2026-12-08: Free nights and companion tickets are counted as certificates (cert: night |
+  companion), never dollars, in their own calculator block, guide card, summary row and
+  checklist line. Why: their value depends on where and when they're booked. Southwest's
+  Companion Pass is left out (earned by flying; rules change in 2027).
+- 2026-12-08: Bank of America (Atmos) cards use mil:"unk": the fee counts until the issuer's
+  waiver policy is confirmed.

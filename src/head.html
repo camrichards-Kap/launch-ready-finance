@@ -82,7 +82,7 @@ main{position:relative;z-index:1;padding-block:36px 72px;padding-left:max(16px,e
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .field>label,.field>.lbl{font-weight:600;font-size:.9rem;color:var(--ink)}
-.hint{color:var(--ink-3);font-size:.82rem;line-height:1.4}
+.hint{color:var(--ink-3);font-size:.875rem;line-height:1.45}
 .opt{font-weight:400;color:var(--ink-3);font-size:.8rem}
 input[type=number],input[type=text],input[type=month],input[type=search],select{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg-2);border:1px solid var(--line-2);border-radius:var(--r-sm);padding:9px 11px;width:100%;min-width:0}
 input::placeholder{color:#58698a}
@@ -408,13 +408,15 @@ body.zooming{overflow:hidden}
 .stat{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;padding:14px 18px;border:1px solid var(--line-2);border-radius:var(--r);background:radial-gradient(400px 120px at 0% 0%,rgba(95,214,228,.12),transparent 70%),var(--bg-2)}
 .stat-v{font:500 2.4rem/1 var(--f-mono);color:var(--cyan)}
 .stat-s{color:var(--ink-2);font-size:.92rem;max-width:52ch}
-.bcats{gap:14px}
+.bcats{gap:14px;align-items:start}
+@media (min-width:481px){.bcats>.bcat:last-child{grid-column:1/-1}}
+.bcat-hero .bcat-ex{border-left-color:var(--accent);background:var(--accent-bg)}
 .bcat{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid var(--line-2);border-radius:var(--r);background:rgba(13,22,40,.7)}
 .bcat-n{font:500 .74rem var(--f-mono);color:var(--cyan)}
 .bcat p{color:var(--ink-2);font-size:.95rem}
 .bcat-ex{color:var(--ink)!important;font-size:.9rem!important;padding:8px 10px;border-left:3px solid var(--cyan);background:rgba(95,214,228,.07);border-radius:0 6px 6px 0}
 .bcat .more{border-top:0;padding-top:4px}
-.bcat-d{display:flex;flex-direction:column;gap:10px;margin-top:8px;font-size:.88rem;color:var(--ink-2)}
+.bcat-d{display:flex;flex-direction:column;gap:10px;margin-top:8px;font-size:.9375rem;color:var(--ink-2)}
 .bcat-card ul{margin:4px 0 0;padding-left:1.1em;display:flex;flex-direction:column;gap:3px}
 .bcat-card b{color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -447,12 +449,36 @@ table.t.rt{min-width:0;font-size:.9rem;font-variant-numeric:tabular-nums}
 table.t.rt th,table.t.rt td{vertical-align:top}
 @media (max-width:560px){table.t.rt th,table.t.rt td{padding:8px 8px}}
 table.t.bc tbody th{font-weight:600}
-table.t.bc .bc-by{display:block;margin-top:4px;font-weight:400;font-size:.875rem;line-height:1.4;color:var(--ink-2)}
+table.t.bc .bc-by{display:block;margin-top:4px;font-weight:400;font-size:.9375rem;line-height:1.4;color:var(--ink-2)}
 table.t.bc td.n{width:1%;padding-left:8px}
 table.t.bc tfoot th,table.t.bc tfoot td{background:var(--bg-2);border-top:1px solid var(--line-2);border-bottom:0}
 table.t.bc tfoot td.n{font-weight:500;color:var(--ink)}
-table.t.bc tfoot tr:first-child td.n:nth-child(2){color:var(--accent)}
+table.t.bc tfoot tr:first-child td.n{color:var(--accent)}
 table.t.bc thead th{font-size:.75rem}
+table.t.bc thead th{white-space:nowrap}table.t.bc thead th:first-child{white-space:normal}table.t.bc abbr{text-decoration:none}
+.bc-certs{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--bg-2)}
+.bc-certs h3{margin:0;font-size:1.05rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.bc-cn{font-size:.94rem;font-weight:500;color:var(--accent);font-variant-numeric:tabular-nums}
+.bc-certs ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.bc-certs li{display:grid;grid-template-columns:9.5rem 1fr;gap:4px 12px;align-items:baseline}
+.bc-certs li b{font-weight:600;color:var(--ink)}
+.bc-certs li span:not(.bc-ck):not(.hint){display:block;font-size:.9rem;color:var(--ink-2);margin-top:2px}
+.bc-ck{font-size:.8rem;font-weight:600;color:var(--cyan);white-space:nowrap}
+.bc-ck.companion{color:var(--accent)}
+.bc-certs .hint{margin:0;font-size:.875rem}
+@media (max-width:560px){table.t.bc,table.t.bc thead,table.t.bc tbody,table.t.bc tfoot{display:block}table.t.bc tr{display:grid;grid-template-columns:1fr auto auto;column-gap:16px;align-items:baseline;border-bottom:1px solid var(--line);padding:10px 12px}table.t.bc tr>*{border:0!important;padding:0!important;background:none!important}table.t.bc tr>th:first-child{grid-column:1/-1;margin-bottom:6px}table.t.bc td.n,table.t.bc thead th{text-align:right;width:auto!important;min-width:64px}table.t.bc td.n:nth-of-type(1){grid-column:2}table.t.bc thead tr{padding:4px 12px}table.t.bc thead th:first-child{display:none}table.t.bc thead th:nth-child(2){grid-column:2}table.t.bc tfoot tr{background:var(--bg-2)}}
+table.t.bc td.n{font-family:var(--f-body,inherit);font-variant-numeric:tabular-nums;font-weight:600}
+.bcat .bcat-card p.hint{font-size:.875rem;color:var(--ink-3);margin:4px 0 0 1.1em}
+#bcalc details.more>summary,.bcat details.more>summary{min-height:40px}
+#bcalc label.check{min-height:40px;align-items:center}
+.bc-cn span{white-space:nowrap}
+#bcalc .readout .k{font-size:.75rem}
+.bc-cn .sep{font-style:normal}
+@media (max-width:560px){.bc-cn{flex-basis:100%;font-size:.875rem}.bc-cn .sep{display:none}.bc-cn span{display:block}}
+.bc-certs>p.hint:only-of-type{font-size:.9375rem}
+#bcalc .chip{border-radius:6px}#bcalc .chip select{border-radius:4px;min-height:40px}#bcalc .chip button{min-width:40px;min-height:40px}
+#bcalc .grid3 .readout:not(.bc-lead){border-color:transparent;background:transparent;padding-left:4px}
+@media (max-width:560px){.bc-certs li{grid-template-columns:1fr}.bc-certs{padding:14px}}
 #cardsMore{font-size:.875rem;color:var(--accent)}
 @media (max-width:560px){table.t.bc th,table.t.bc td{padding:10px 10px}table.t.bc td.n{font-size:.88rem}
   #cardsList.chips{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
@@ -464,7 +490,7 @@ table.t.bc thead th{font-size:.75rem}
   .bc-more{display:inline-flex;align-self:flex-start;min-height:40px}
   #bcalc .bc-actions{display:flex;flex-wrap:wrap;gap:8px}
   #bcalc .bc-actions .field{flex:1 1 calc(100% - 90px)!important;min-width:0!important}
-  #bcalc .bc-actions #cardFree,#bcalc .bc-actions #cardExample{flex:1 1 calc(50% - 4px)}
+  #bcalc .bc-actions #cardCore{flex:1 1 0;min-width:0;padding-inline:10px;white-space:nowrap}#bcalc .bc-actions #cardMax{flex:1.7 1 0;min-width:0;padding-inline:10px;white-space:nowrap}
   #bcalc .readout.bc-lead .v{font-size:2.2rem}}
 .callout-mini{padding:12px 16px;border-radius:var(--r);background:var(--accent-bg);color:var(--ink-2);font-size:.92rem;max-width:72ch}
 .callout-mini b{color:var(--ink)}

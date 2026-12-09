@@ -866,7 +866,7 @@ function buildSummary(){
   if(LAST.cmp&&LAST.cmp.B&&planVis)ins.push(has(plan.h.hins)?`Homeowners insurance quote for a purchase: ${fmt(n(plan.h.hins))}/year; check the flood zone.`:"Get a homeowners insurance quote and check the flood zone before making an offer.");
   if(bv("carpay")||bv("autoins"))ins.push(bv("autoins")?`Auto insurance budgeted at ${fmt(bv("autoins"))}/month; update your garaging address when you move.`:"Add auto insurance to your budget.");
   S.sections.push({type:"bullets",title:"Insurance",detail:true,bullets:ins});
-  if(LAST.cards&&plan.cards.length){const C=LAST.cards;S.sections.push({type:"rows",title:"Card benefits left on the table",detail:true,rows:[{l:"Cards",v:C.names.join(", ")},...C.key.map(k=>({l:k.label,s:`${k.n} card${k.n>1?"s":""}`,v:k.year})),{l:"Food and shopping money per month",s:"Uber Eats, Resy, dining, lululemon",v:C.food/12},{l:"Everyday credits per month",v:C.month,total:true},{l:"All credits per year",v:C.year},{l:"Annual fees"+(C.waived?" (MLA waiver assumed)":""),v:-C.fees}],bullets:["Credits reset on their schedule and don't roll over; they only save money on things you'd buy anyway.","Rewards never justify carrying a balance. Waivers end with active duty."]});S.sources.add("briefing")}
+  if(LAST.cards&&plan.cards.length){const C=LAST.cards;S.sections.push({type:"rows",title:"Card benefits left on the table",detail:true,rows:[{l:"Cards",v:C.names.join(", ")},...C.key.map(k=>({l:k.label,s:`${k.n} card${k.n>1?"s":""}`,v:k.year})),{l:"Food and shopping money, average per month",s:"Uber Eats, Resy, dining, lululemon",v:C.food/12},{l:"Food, shopping and travel, average per month",v:C.month,total:true},{l:"All credits per year",v:C.year},{l:"Annual fees"+(C.waived?" (MLA waiver assumed)":""),v:-C.fees},...(C.certs.length?[{l:"Free nights and companion tickets",s:[...new Set(C.certs.map(c=>c.card))].join(", "),v:[C.ck.night?`${C.ck.night} free night${C.ck.night>1?"s":""}`:"",C.ck.companion?`${C.ck.companion} companion ticket${C.ck.companion>1?"s":""}`:""].filter(Boolean).join(" + ")+" a year"}]:[])],bullets:["Credits reset on their schedule and don't roll over; they only save money on things you'd buy anyway.","Rewards never justify carrying a balance. Waivers end with active duty."]});S.sources.add("briefing")}
   S.assumptions=["Estimates using 2026 pay, allowance and tax rates. Your LES, orders and finance office are authoritative.",
     "Federal tax is estimated as 2026 annual liability over 12 months; withholding differs. Tax on other household income is estimated on the combined household with your filing status; state tax on it is not.",
     "BAH and BAS are tax-free and shown separately from taxable pay. Income entered as take-home is not taxed again.",
@@ -878,14 +878,15 @@ function buildSummary(){
   S.sourceList=SOURCES.filter(s=>S.sources.has(s[6])&&s[5]).map(s=>[s[0],s[2],s[5].replace(/^https?:\/\/(www\.)?/,"")]);
   return S;
 }
-const OWNER_LABEL={me:"Me",spouse:"Spouse",other:"Other"},PERIOD_AMT={"plat:uber":"$15","plat:walmart":"$12.95"},CREDIT_NOTE={"plat:uber":" ($35 in Dec)"},PER_N={m:12,q:4,s:2};
+const OWNER_LABEL={me:"Me",spouse:"Spouse",other:"Other"},PER_N={m:12,q:4,s:2};
 function cardChecklist(){
   const seen={},rows=[],yearly=[];
   plan.cards.forEach(h=>{const d=cardDef(h),base=d.benFrom||d.id,who=OWNER_LABEL[h.owner]||"Me",card=shortName(h);
-    d.ben.forEach(b=>{if(!b.quant)return;if(b.grp&&PERSON_ONCE.has(b.grp)){const k=b.grp+":"+h.owner;if(seen[k])return;seen[k]=true}
-      const credit=b.name+(CREDIT_NOTE[base+":"+b.id]||"")+(b.enroll?" *":""),list=PER_N[b.per]?rows:yearly,same=list.find(r=>r.card===card&&r.credit===credit);
+    d.ben.forEach(b=>{if(b.cert){const same=yearly.find(r=>r.card===card&&r.credit===b.name);if(same){if(!same.whos.includes(who))same.whos.push(who)}else yearly.push({card,whos:[who],credit:b.name,per:"a",amt:b.cert==="night"?"1 free night":"1 companion ticket"});return}
+      if(!b.quant)return;if(b.grp&&PERSON_ONCE.has(b.grp)){const k=b.grp+":"+h.owner;if(seen[k])return;seen[k]=true}
+      const credit=b.name+(b.dec?` (${money(perAmt(b)+b.dec)} in Dec)`:"")+(b.enroll?" *":""),list=PER_N[b.per]?rows:yearly,same=list.find(r=>r.card===card&&r.credit===credit);
       if(same){if(!same.whos.includes(who))same.whos.push(who);return}
-      list.push({card,whos:[who],credit,per:b.per,amt:PER_N[b.per]?(PERIOD_AMT[base+":"+b.id]||fmt(b.amt/PER_N[b.per])):b.per==="y4"?`${fmt(b.amt)} every 4 years`:`${fmt(b.amt)} a year`})})});
+      list.push({card,whos:[who],credit,per:b.per,amt:PER_N[b.per]?money(perAmt(b)):b.per==="y4"?`${fmt(b.amt)} every 4 years`:`${fmt(b.amt)} a year`})})});
   [...rows,...yearly].forEach(r=>{r.n=r.whos.length;r.who=r.n>1?(r.whos.join()==="Me,Spouse"?"Both":r.whos.join(", ")):r.whos[0]});
   const o={m:0,q:1,s:2};rows.sort((a,b)=>o[a.per]-o[b.per]);
   return {rows,yearly};
