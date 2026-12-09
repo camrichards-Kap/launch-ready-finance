@@ -73,3 +73,5 @@
   rel="sponsored". No welcome-offer numbers are printed: they change and weren't verified.
   Why: the site's honesty rule; an undisclosed referral would undercut the Sources statuses.
 - 2026-12-09: Referral block rewritten in a casual first-person voice ("Want one of these cards?"); the one-line disclosure stays above the links.
+- 2026-12-09: Referral buttons now show the welcome offers read from the referral pages that day, with an as-of date and a SOURCES row. Supersedes "no welcome-offer numbers" above. Re-read the pages when the date gets old.
+- 2026-12-09: "Five kinds of value" became "What these cards give you": six collapsed rows (number, title, one-line teaser) that open to the same text and card lists. Why: the open cards were a long scroll before the calculator. The "several premium cards" note is row 06. Classes are vrow/vrows (.kind was already the Rule/Guidance tag).

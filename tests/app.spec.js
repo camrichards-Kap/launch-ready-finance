@@ -315,6 +315,9 @@ test("referral links are disclosed, marked sponsored and open the issuer's site"
   const links = await page.locator("#bref .reflist a").evaluateAll(a => a.map(x => ({ host: new URL(x.href).hostname, rel: x.rel, target: x.target })));
   expect(links.map(l => l.host)).toEqual(["americanexpress.com", "americanexpress.com", "americanexpress.com", "www.referyourchasecard.com", "www.referyourchasecard.com"]);
   for (const l of links) { expect(l.rel).toContain("sponsored"); expect(l.rel).toContain("noopener"); expect(l.target).toBe("_blank"); }
+  await expect(page.locator("#bref .reflist a")).toHaveText(["Amex GoldUp to 100,000 points", "Blue Cash PreferredUp to $300 back", "Any other AmexOffers vary by card", "Chase Sapphire75,000 or 100,000 points", "Chase Freedom$200 bonus"]);
+  await expect(page.locator("#bref .hint")).toContainText("9 Dec 2026");
+  expect(await page.evaluate(() => SOURCES.some(r => /Referral welcome offers/.test(r[0])))).toBe(true);
   // The disclosure comes before the first link
   expect(await page.evaluate(() => !!(document.querySelector("#bref .ref-disc").compareDocumentPosition(document.querySelector("#bref .reflist a")) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   expect(errors).toEqual([]);
