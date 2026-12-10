@@ -130,6 +130,32 @@ const CARDS=[
   ben:[B("hotels","United Hotels credit",100,"a",{grp:"hotel"}),B("ride","Rideshare credit",60,"a",{grp:"rideshare"}),B("avis","Avis / Budget credit",50,"a",{note:"Paid as United TravelBank cash."}),B("instacart","Instacart credit",120,"m",{note:"Through 2027."}),
    B("jsx","JSX credit",100,"a",{grp:"travel",note:"Each card anniversary year."}),B("ge","Global Entry / TSA PreCheck / NEXUS",120,"y4",{grp:"ge"}),
    A("club","Two United Club one-time passes a year",{grp:"lounge"})]},
+
+ {id:"unitedclub",issuer:"chase",name:"United Club Card",fee:695,auFee:0,mil:"mla-scra",src:"https://creditcards.chase.com/travel-credit-cards/united/club-infinite",
+  notes:"Chase describes the partner credits as over $875 a year. Earns 5X on United purchases and 2X on other travel and dining.",
+  ben:[B("hotels","Renowned Hotels and Resorts credit",200,"a",{grp:"hotel",note:"Prepaid stays bought directly through Renowned Hotels and Resorts for United Cardmembers."}),B("ride","Rideshare credit",150,"a",{grp:"rideshare",enroll:true,note:"Each calendar year."}),
+   B("avis","Avis / Budget credit",100,"a",{note:"Paid as United travel credits when you book through mileageplustravel.united.com."}),B("instacart","Instacart credit",240,"a",{note:"Each calendar year, on purchases made directly through Instacart."}),B("jsx","JSX credit",200,"a",{grp:"travel",note:"Flights bought directly through JSX."}),
+   A("club","United Club membership for you and a guest",{grp:"lounge",note:"Chase values it at $750 or more a year. All Access membership after Premier Gold status or $50,000 of spending in a year."}),
+   A("bags","Free first and second checked bags",{note:"For the primary cardmember and one companion on the same reservation; up to $440 saved per round trip."}),
+   A("pa","Premier Access: priority check-in, security, boarding and bags",{note:"Where available."}),
+   A("award","10,000-mile award flight discount",{note:"After $20,000 of purchases, up to twice a calendar year."}),
+   A("pqp","1,500 PQP toward Premier status each year")]},
+ {id:"unitedquest",issuer:"chase",name:"United Quest Card",fee:350,auFee:0,mil:"mla-scra",src:"https://creditcards.chase.com/travel-credit-cards/united/united-quest",
+  notes:"Chase describes the partner credits as over $850 a year. Earns 4X on United purchases and 2X on other travel, dining and select streaming.",
+  ben:[B("utc","United travel credit",200,"a",{grp:"travel",note:"After account opening and on each anniversary; use it on a future United or United Express flight."}),B("hotels","Renowned Hotels and Resorts credit",150,"a",{grp:"hotel",note:"Prepaid stays bought directly through Renowned Hotels and Resorts for United Cardmembers."}),
+   B("ride","Rideshare credit",100,"a",{grp:"rideshare",enroll:true,note:"Each calendar year."}),B("avis","Avis / Budget credit",80,"a",{note:"Paid as United travel credits when you book through mileageplustravel.united.com."}),
+   B("instacart","Instacart credit",180,"a",{note:"Each calendar year, on purchases made directly through Instacart."}),B("jsx","JSX credit",150,"a",{grp:"travel",note:"Flights bought directly through JSX."}),
+   A("award","10,000-mile award flight discount every anniversary",{note:"From your first anniversary; a second one after $20,000 of spending in a calendar year."}),
+   A("bags","Free first and second checked bags",{note:"For the primary cardmember and one companion on the same reservation; up to $440 saved per round trip."}),
+   A("board","Group 2 priority boarding",{note:"For the primary cardmember and companions on the same reservation."}),
+   A("pqp","1,000 PQP toward Premier status each year")]},
+ {id:"swpriority",issuer:"chase",name:"Southwest Rapid Rewards Priority",fee:229,auFee:0,mil:"mla-scra",src:"https://creditcards.chase.com/travel-credit-cards/southwest/priority",
+  notes:"Southwest's top personal card. Earns 4X on Southwest purchases and 2X at gas stations and restaurants. The Companion Pass is earned through Southwest, not given by the card.",
+  ben:[A("anniv","7,500 anniversary points each year"),
+   A("bag","First checked bag free",{note:"For you and up to 8 passengers on the same reservation; up to $90 saved per round trip."}),
+   A("seat","Preferred seat at booking and Extra Legroom upgrades",{note:"A Preferred seat at booking when available; unlimited Extra Legroom upgrades within 48 hours of departure when available."}),
+   A("board","Group 5 boarding",{note:"For you and up to 8 passengers on the same reservation."}),
+   A("alist","2,500 tier points toward A-List for every $5,000 spent")]},
  {id:"vx",issuer:"capone",name:"Capital One Venture X",fee:395,auFee:0,mil:"scra",src:"https://www.capitalone.com/credit-cards/venture-x/",
   notes:"Capital One applies the SCRA to pre-service accounts but does not waive annual fees under the MLA. Since Feb 2026 authorized users pay $125 a year for lounge access. Guests at Capital One Lounges are free only after $75,000 of spending in a year; Priority Pass guests cost $35 each regardless.",
   ben:[B("travel","Capital One Travel credit",300,"a",{grp:"travel",note:"Only for bookings through Capital One Travel."}),B("anniv","10,000 anniversary miles",100,"a",{note:"Redeemable at 1¢ each toward travel purchases."}),B("ge","Global Entry / TSA PreCheck",120,"y4",{grp:"ge"}),
@@ -143,7 +169,7 @@ const CARDS=[
  {id:"summit",issuer:"bofa",name:"Atmos Rewards Summit Visa Infinite",fee:395,auFee:0,mil:"unk",src:"https://www.bankofamerica.com/credit-cards/products/alaska-airlines-infinite-credit-card/",
   ben:[A("gca","25,000-point Global Companion Award",{cert:"companion",when:"Every account anniversary; a 100,000-point award after $60,000 of spending in a year. Covers a companion's award ticket on Alaska, Hawaiian or oneworld partners up to that many points; unused value is lost.",st:"s"})]}
 ];
-const SHORT={ritz:"Ritz-Carlton",deltaplat:"Delta Platinum",boundless:"Marriott Boundless",ihg:"IHG Premier",ba:"British Airways",ascent:"Atmos Ascent",summit:"Atmos Summit",plat:"Platinum",schwab:"Schwab Platinum",gold:"Gold",aspire:"Hilton Aspire",surpass:"Hilton Surpass",brilliant:"Marriott Brilliant",deltares:"Delta Reserve",bcp:"Blue Cash Preferred",csr:"Sapphire Reserve",csp:"Sapphire Preferred",cfu:"Freedom Unlimited",cff:"Freedom Flex",hyatt:"World of Hyatt",united:"United Explorer",vx:"Venture X",strata:"Strata Premier"};
+const SHORT={ritz:"Ritz-Carlton",deltaplat:"Delta Platinum",boundless:"Marriott Boundless",ihg:"IHG Premier",ba:"British Airways",ascent:"Atmos Ascent",summit:"Atmos Summit",plat:"Platinum",schwab:"Schwab Platinum",gold:"Gold",aspire:"Hilton Aspire",surpass:"Hilton Surpass",brilliant:"Marriott Brilliant",deltares:"Delta Reserve",bcp:"Blue Cash Preferred",csr:"Sapphire Reserve",csp:"Sapphire Preferred",cfu:"Freedom Unlimited",cff:"Freedom Flex",hyatt:"World of Hyatt",united:"United Explorer",unitedclub:"United Club",unitedquest:"United Quest",swpriority:"Southwest Priority",vx:"Venture X",strata:"Strata Premier"};
 const shortName=h=>SHORT[h.card]||h.name;
 CARDS.forEach(c=>{if(c.benFrom){const b=CARDS.find(x=>x.id===c.benFrom);c.ben=b.ben.map(x=>Object.assign({},x)).concat(c.extra||[])}});
 const MIL_TXT={"mla-scra":"Amex and Chase waive consumer-card fees for MLA-covered borrowers; check your statement.",
@@ -272,7 +298,7 @@ const BX_TOP=["plat","gold","schwab","csr","csp","aspire","deltares","brilliant"
 /* drawn in each card's general colour; not the banks' artwork. [from, to, dark ink?] */
 const BX_LOOK={plat:["#dfe4ea","#8d98a8",1],schwab:["#d3d9e0","#7b8797",1],gold:["#ecca74","#a57a1c",1],aspire:["#2c2c33","#0f0f13"],surpass:["#41609f","#1f2f55"],brilliant:["#6d5a3c","#1f1b17"],
   deltares:["#4a2460","#120d18"],deltaplat:["#bcc4cd","#808995",1],bcp:["#1f66c4","#0c3d84"],csr:["#1d4a80","#0a1c36"],csp:["#2463c7","#0a2c66"],cfu:["#2f6fd0","#173f8c"],cff:["#2f5fae","#1f4380"],
-  hyatt:["#466684","#1c3148"],boundless:["#8a3535","#351414"],ihg:["#6b4c2c","#22201f"],ritz:["#34505f","#0d151c"],ba:["#1b2e75","#7d1624"],united:["#2a5fb8","#102f6e"],vx:["#434d5e","#12161d"],
+  hyatt:["#466684","#1c3148"],boundless:["#8a3535","#351414"],ihg:["#6b4c2c","#22201f"],ritz:["#34505f","#0d151c"],ba:["#1b2e75","#7d1624"],united:["#2a5fb8","#102f6e"],unitedclub:["#343a47","#0b0d12"],unitedquest:["#27408f","#0e1a45"],swpriority:["#304cb2","#8f1d1d"],vx:["#434d5e","#12161d"],
   strata:["#0f6f92","#093a57"],ascent:["#14708a","#0a3848"],summit:["#2f6377","#0d1c25"]};
 const bxLook=c=>{const l=BX_LOOK[c.id]||["#1d2c4a","#0d1628"];return{style:`--c1:${l[0]};--c2:${l[1]}`,dk:l[2]?" dk":""}};
 const bxShort=c=>SHORT[c.id]||c.name;

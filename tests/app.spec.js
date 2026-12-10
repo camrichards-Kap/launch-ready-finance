@@ -576,6 +576,14 @@ test("card explorer: tap a card to open its benefits, add it, search and close",
   await expect(page.locator("#bxNone")).toBeVisible();
   await page.fill("#bxq", "");
   await expect(page.locator("#bx .bx-card:visible")).toHaveCount(n);
+  // United Club: the credits Chase lists add up, and the lounge membership is there
+  expect(await page.evaluate(() => ["unitedclub", "unitedquest"].map(id => CARDS.find(c => c.id === id).ben.filter(b => b.quant).reduce((s, b) => s + b.amt, 0)))).toEqual([890, 860]);
+  await page.locator('#bx [data-bx="unitedclub"]').click();
+  await expect(d).toContainText("United Club membership for you and a guest");
+  await expect(d).toContainText("$695 annual fee");
+  await page.keyboard.press("Escape");
+  await expect(d).toBeHidden();
+  expect(await page.evaluate(() => SOURCES.some(r => /United Club, United Quest and Southwest Priority/.test(r[0])))).toBe(true);
   // every card opens without an error and names its bank's page
   const bad = await page.evaluate(() => CARDS.filter(c => { openCardInfo(c.id); const ok = document.querySelector("#bxd h3").textContent === c.name && document.querySelector("#bxd .bxd-foot a").href === new URL(c.src).href; document.querySelector("#bxd").close(); return !ok; }).map(c => c.id));
   expect(bad).toEqual([]);
