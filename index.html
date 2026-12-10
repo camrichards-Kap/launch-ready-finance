@@ -3432,7 +3432,7 @@ function bxLi(b){const amt=b.quant?(b.per==="y4"?fmt(b.amt)+" every 4 years":fmt
   return `<li><span class="bxd-bn">${esc(b.name)}</span><span class="bxd-amt">${amt}</span>${tags||note?`<span class="bxd-note">${tags}${esc(note)}</span>`:""}</li>`}
 function bxDetail(c){const l=bxLook(c),y=bxCredits(c),k=bxCerts(c),have=plan.cards.some(h=>h.card===c.id);
   const credits=c.ben.filter(b=>b.quant),certs=c.ben.filter(b=>b.cert),perks=c.ben.filter(b=>!b.quant&&!b.cert);
-  const stats=[y?`Up to ${fmt(Math.round(y))}/yr in credits`:"",...bxCertTxt(k),perks.length?`${perks.length} perk${perks.length>1?"s":""}`:""].filter(Boolean);
+  const stats=[y?`Up to ${fmt(Math.round(y))}/yr in credits`:"",...bxCertTxt(k)].filter(Boolean);
   const sec=(t,list)=>list.length?`<div class="bxd-sec"><h4>${t}</h4><ul>${list.map(bxLi).join("")}</ul></div>`:"";
   const fee=c.fee?`<b>${fmt(c.fee)} annual fee</b>, ${BX_FEE[c.mil]}. ${esc(MIL_TXT[c.mil])}`:`<b>No annual fee.</b>`;
   const au=c.auFee?` Authorized users cost ${fmt(c.auFee)} each.`:"";
