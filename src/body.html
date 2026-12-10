@@ -922,6 +922,26 @@ M0 296 C60 288 120 300 180 292 C240 286 300 298 360 292 C420 288 480 300 540 292
     </div>
   </div>
 
+  <!-- 2b. Card explorer -->
+  <div class="section" id="bx">
+    <h2>Look up a card</h2>
+    <p class="muted bx-lead">Tap a card to open it and see everything it gives you. Benefits were read from each bank's own page on <span id="bxver"></span>, and every card links back to that page.</p>
+    <div class="bx-tools">
+      <label class="sr" for="bxq">Search cards</label>
+      <input id="bxq" type="search" autocomplete="off" spellcheck="false" placeholder="Search card or benefit">
+      <p class="bx-count" id="bxCount" role="status" hidden></p>
+    </div>
+    <div class="bx-wrap" id="bxWrap">
+      <h3 class="bx-h" id="bxTopH">Well-known cards</h3>
+      <div class="bx-grid" id="bxTop"></div>
+      <div id="bxAll"></div>
+    </div>
+    <p class="hint" id="bxNone" hidden>No card matches that. Try a bank, a hotel or airline, or a benefit.</p>
+    <dialog class="bxd" id="bxd" aria-labelledby="bxd-t">
+      <div class="bxd-in" id="bxdIn"></div>
+    </dialog>
+  </div>
+
   <!-- 3. Calculator -->
   <div class="section" id="bcalc">
     <h2>What are your cards leaving on the table?</h2>

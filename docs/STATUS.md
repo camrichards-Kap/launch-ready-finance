@@ -4,7 +4,7 @@
   (`git log -1 origin/main`). GitHub Pages deploys automatically on every push to main.
 - Build: `python build.py` assembles index.html from src/ and data/; `--check` fails if they differ.
   Edit src/ and data/, never index.html directly.
-- Tests: `npm test` = build check + 28 Playwright tests (pay/tax figures, state rules, household,
+- Tests: `npm test` = build check + 29 Playwright tests (pay/tax figures, state rules, household,
   checklists, Find a tool, privacy, jsPDF integrity, double-click, local dates, card credits,
   Core three/Max-credit household presets and free-night/companion certificates, step flow, housing fit tool, Roth IRA, printable summary layout, no overflow at
   390/1366). All pass. The jsPDF path isn't covered offline (no local jsPDF); it was checked by hand with a local copy.

@@ -526,6 +526,65 @@ table.benlist select{width:auto;min-width:140px;padding:5px 28px 5px 8px;font-si
 /* ===== motion ===== */
 .view{animation:rise .35s ease-out both}
 @keyframes rise{from{transform:translateY(6px)}to{transform:none}}
+/* ===== card explorer ===== */
+.bx-lead{max-width:66ch;margin:0}
+.bx-tools{max-width:420px;margin-bottom:2px;display:flex;flex-direction:column;gap:8px}
+#bxq::placeholder{color:var(--ink-3)}
+.bx-count{margin:0;color:var(--ink-2);font-size:.9375rem}
+#bxNone{font-size:.9375rem;color:var(--ink-2)}
+.bx-h{margin:0;font-size:1.02rem}
+.bx-wrap{display:flex;flex-direction:column;gap:14px}
+.bx-wrap.q{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.bx-wrap.q .bx-h{display:none}
+.bx-wrap.q #bxTop,.bx-wrap.q #bxAll,.bx-wrap.q .bx-group,.bx-wrap.q .bx-grid{display:contents}
+.bx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.bx-card{--c1:#1d2c4a;--c2:#0d1628;--ci:#fff;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px;aspect-ratio:1.586;min-height:126px;padding:14px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--c1),var(--c2));color:var(--ci);font:inherit;text-align:left;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 2px 4px rgba(0,0,0,.3),0 10px 24px rgba(0,0,0,.28);transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s cubic-bezier(.2,.8,.2,1)}
+.bx-card:hover{transform:translateY(-3px);box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 4px 8px rgba(0,0,0,.3),0 18px 34px rgba(0,0,0,.36)}
+.bx-card:active{transform:scale(.97)}
+.bx-card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.bx-card.dk{--ci:#10151d}
+.bx-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.75rem;font-weight:600}
+.bx-chip{width:30px;height:22px;border-radius:5px;background:linear-gradient(135deg,#f1dea0,#b8964a);box-shadow:0 0 0 1px rgba(0,0,0,.18) inset;flex:none}
+.bx-name{font:700 1.02rem/1.2 var(--f-display);text-wrap:balance}
+.bx-val{display:flex;flex-direction:column;font-size:.8125rem;line-height:1.35;font-weight:600;font-variant-numeric:tabular-nums;min-height:2.7em;justify-content:flex-end}
+.bx-group{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.bx-card.on .bx-chip{background:var(--good);display:grid;place-items:center}
+.bx-card.on .bx-chip::after{content:"\2713";color:#04101f;font-size:.8rem;font-weight:700;line-height:1}
+
+.bxd{width:min(760px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line-2);border-radius:18px;background:var(--surface);color:var(--ink);overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.4),0 30px 80px rgba(0,0,0,.55)}
+.bxd[open]{display:flex}
+.bxd::backdrop{background:rgba(3,6,12,.72);animation:bx-fade .22s ease-out}
+.bxd-in{display:flex;flex-direction:column;min-height:0;width:100%}
+.bxd-head{--c1:#1d2c4a;--c2:#0d1628;--ci:#fff;position:relative;display:flex;flex-direction:column;gap:10px;padding:22px 24px 20px;background:linear-gradient(135deg,var(--c1),var(--c2));color:var(--ci);flex:none}
+.bxd-head.dk{--ci:#10151d}
+.bxd-head .bx-top{font-size:.875rem;justify-content:flex-start;gap:10px;padding-right:48px;min-height:28px}
+.bxd-head h3{margin:0;font:700 1.5rem/1.15 var(--f-display);color:inherit;text-wrap:balance;max-width:24ch}
+.bxd-x{position:absolute;z-index:2;top:12px;right:12px;width:40px;height:40px;border-radius:99px;border:0;background:rgba(0,0,0,.28);color:#fff;font-size:1.25rem;line-height:1;cursor:pointer}
+.bxd-x:hover{background:rgba(0,0,0,.5)}
+.bxd-x:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.bxd-stats{display:flex;flex-wrap:wrap;gap:4px 16px;font-weight:600;font-variant-numeric:tabular-nums}
+.bxd-stats span{white-space:nowrap}
+.bxd-body{-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent);overflow:auto;padding:20px 24px 24px;display:flex;flex-direction:column;gap:22px;overscroll-behavior:contain}
+.bxd-fee{margin:0;color:var(--ink-2);max-width:66ch}
+.bxd-fee b{color:var(--ink)}
+.bxd-sec h4{margin:0 0 8px;font:600 1rem var(--f-display);color:var(--ink)}
+.bxd-sec ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.bxd-sec li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:10px 0;border-top:1px solid var(--line)}
+.bxd-sec li:first-child{border-top:0;padding-top:2px}
+.bxd-bn{font-weight:600}
+.bxd-amt{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:var(--accent)}
+.bxd-note{grid-column:1/-1;color:var(--ink-2);font-size:.9375rem;line-height:1.45;max-width:66ch}
+.bxd-note .status{margin-right:6px}
+.bxd-foot{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px 12px;padding:14px 24px;border-top:1px solid var(--line);background:var(--bg-2)}
+.bxd-foot .btn{min-height:44px}
+.bxd-src{margin:0;color:var(--ink-2);font-size:.9375rem;line-height:1.45;text-wrap:pretty}
+.bxd-msg{margin:0 auto 0 0;color:var(--good);font-size:.9375rem;font-weight:600}
+.bxd-body>*{animation:bx-rise .32s cubic-bezier(.2,.8,.2,1) both}
+.bxd-body>*:nth-child(2){animation-delay:.04s}.bxd-body>*:nth-child(3){animation-delay:.08s}.bxd-body>*:nth-child(4){animation-delay:.12s}.bxd-body>*:nth-child(n+5){animation-delay:.16s}
+@keyframes bx-fade{from{opacity:0}}
+@keyframes bx-rise{from{opacity:0;transform:translateY(10px)}}
+@media (max-width:560px){.bx-grid,.bx-wrap.q{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.bx-card{padding:12px;aspect-ratio:auto;min-height:124px;gap:8px;border-radius:12px}.bx-name{font-size:.9375rem}.bx-val{font-size:.75rem}.bx-chip{width:26px;height:19px}
+  .bxd-head{padding:18px 16px 16px}.bxd-head h3{font-size:1.25rem;padding-right:44px}.bxd-body{padding:16px 16px 22px}.bxd-foot{padding:10px 16px}.bxd-foot .btn{flex:1 1 0;padding-left:8px;padding-right:8px}.bxd-msg{flex:1 1 100%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ===== print: only the summary document ===== */
@@ -1487,6 +1546,26 @@ M0 296 C60 288 120 300 180 292 C240 286 300 298 360 292 C420 288 480 300 540 292
       <details class="vrow"><summary><span class="bcat-n">06</span><h3>Holding several premium cards</h3><span class="vrow-s">When credits stack</span></summary>
         <div class="vrow-b bcat"><p><b>Multiple premium cards can mean multiple opportunities,</b> but only when the benefits are separate, eligible and useful to your household. One dual-military household holds two Golds, two Platinums, two Schwab Platinums, premium Chase cards and an Aspire. Each separate account has its own credits; one Global Entry fee and one lounge visit are the same whichever card pays. That mix isn't a recommendation for anyone else.</p></div></details>
     </div>
+  </div>
+
+  <!-- 2b. Card explorer -->
+  <div class="section" id="bx">
+    <h2>Look up a card</h2>
+    <p class="muted bx-lead">Tap a card to open it and see everything it gives you. Benefits were read from each bank's own page on <span id="bxver"></span>, and every card links back to that page.</p>
+    <div class="bx-tools">
+      <label class="sr" for="bxq">Search cards</label>
+      <input id="bxq" type="search" autocomplete="off" spellcheck="false" placeholder="Search card or benefit">
+      <p class="bx-count" id="bxCount" role="status" hidden></p>
+    </div>
+    <div class="bx-wrap" id="bxWrap">
+      <h3 class="bx-h" id="bxTopH">Well-known cards</h3>
+      <div class="bx-grid" id="bxTop"></div>
+      <div id="bxAll"></div>
+    </div>
+    <p class="hint" id="bxNone" hidden>No card matches that. Try a bank, a hotel or airline, or a benefit.</p>
+    <dialog class="bxd" id="bxd" aria-labelledby="bxd-t">
+      <div class="bxd-in" id="bxdIn"></div>
+    </dialog>
   </div>
 
   <!-- 3. Calculator -->
@@ -3246,8 +3325,10 @@ let cardSeq=0;
 const KEY_GROUPS=[["uber","Uber / Uber Eats",["uber"]],["lulu","lululemon",["lulu"]],["resy","Resy restaurants",["resy"]],["travel","Travel credits (airline fees, hotel, travel)",["airline","hotel","travel"]],["dining","Other dining credits",["dining"]],["streaming","Streaming / entertainment (not in the totals below)",["streaming"]]];
 const PERSON_ONCE=new Set(Object.keys(GROUPS).filter(g=>GROUPS[g].mode==="person"));
 function addCard(id){const def=CARDS.find(c=>c.id===id);if(!def)return;plan.cards.push({uid:++cardSeq,card:def.id,name:def.name,owner:"me"});touched.briefing=true;pressPreset(null);renderCards();recalcCards()}
+function bxMark(){const have=new Set(plan.cards.map(h=>h.card));$$("#bx .bx-card").forEach(t=>{const on=have.has(t.dataset.bx);t.classList.toggle("on",on);const s=t.querySelector(".bx-sr");if(s)s.textContent=on?", in your cards":""})}
 function cardDef(h){return CARDS.find(c=>c.id===h.card)}
 function renderCards(){
+  bxMark();
   const box=$("#cardsList");box.innerHTML="";if(!plan.cards.length)delete box.dataset.all;const more=$("#cardsMore");const all=!!box.dataset.all;box.classList.toggle("clip",plan.cards.length>4&&!all);show(more,plan.cards.length>4);more.textContent=all?"Show fewer":`Show all ${plan.cards.length} cards`;more.setAttribute("aria-expanded",String(all));show($("#cards-empty"),!plan.cards.length);show($("#calcOut"),!!plan.cards.length);
   plan.cards.forEach((h,i)=>{const el=document.createElement("span");el.className="chip";
     el.innerHTML=`<span title="${esc(h.name)}">${esc(shortName(h))}</span><select data-cc="${i}.owner" aria-label="Who holds ${esc(h.name)}"><option value="me">Me</option><option value="spouse">Spouse</option><option value="other">Other</option></select><button type="button" data-ccrm="${i}" aria-label="Remove ${esc(h.name)}">×</button>`;
@@ -3326,8 +3407,75 @@ const egg=(()=>{
   return {init,start,end,state:()=>({running})};
 })();
 
+/* ===== card explorer: tap a card, it grows into its full benefit list ===== */
+const ISS_NAME={amex:"American Express",chase:"Chase",bofa:"Bank of America",capone:"Capital One",citi:"Citi"};
+const BX_TOP=["plat","gold","schwab","csr","csp","aspire","deltares","brilliant"];
+/* drawn in each card's general colour; not the banks' artwork. [from, to, dark ink?] */
+const BX_LOOK={plat:["#dfe4ea","#8d98a8",1],schwab:["#d3d9e0","#7b8797",1],gold:["#ecca74","#a57a1c",1],aspire:["#2c2c33","#0f0f13"],surpass:["#41609f","#1f2f55"],brilliant:["#6d5a3c","#1f1b17"],
+  deltares:["#4a2460","#120d18"],deltaplat:["#bcc4cd","#808995",1],bcp:["#1f66c4","#0c3d84"],csr:["#1d4a80","#0a1c36"],csp:["#2463c7","#0a2c66"],cfu:["#2f6fd0","#173f8c"],cff:["#2f5fae","#1f4380"],
+  hyatt:["#466684","#1c3148"],boundless:["#8a3535","#351414"],ihg:["#6b4c2c","#22201f"],ritz:["#34505f","#0d151c"],ba:["#1b2e75","#7d1624"],united:["#2a5fb8","#102f6e"],vx:["#434d5e","#12161d"],
+  strata:["#0f6f92","#093a57"],ascent:["#14708a","#0a3848"],summit:["#2f6377","#0d1c25"]};
+const bxLook=c=>{const l=BX_LOOK[c.id]||["#1d2c4a","#0d1628"];return{style:`--c1:${l[0]};--c2:${l[1]}`,dk:l[2]?" dk":""}};
+const bxShort=c=>SHORT[c.id]||c.name;
+const bxCredits=c=>c.ben.filter(b=>b.quant).reduce((s,b)=>s+annual(b),0);
+const bxCerts=c=>{const k={night:0,companion:0};c.ben.forEach(b=>{if(b.cert)k[b.cert]++});return k};
+const bxCertTxt=k=>[k.night?(k.night>1?k.night+" free nights":"Free night"):"",k.companion?"Companion ticket":""].filter(Boolean);
+function bxHeadline(c){const y=bxCredits(c),p=[];if(y)p.push(`${fmt(Math.round(y))}/yr in credits`);p.push(...bxCertTxt(bxCerts(c)));
+  if(!p.length){const a=c.ben.find(b=>!b.quant);p.push(a?a.name:"See the benefits")}return p}
+const BX_FEE={"mla-scra":"waived for active duty by this bank's policy","scra":"not waived: this bank applies the SCRA only","unk":"waiver not confirmed, so ask the bank"};
+function bxTile(c){const l=bxLook(c),h=bxHeadline(c);
+  return `<button type="button" class="bx-card${l.dk}" style="${l.style}" data-bx="${c.id}" data-find="${esc((c.name+" "+ISS_NAME[c.issuer]+" "+c.ben.map(b=>b.name+" "+(b.cert?CERT_LABEL[b.cert]:"")+" "+(b.grp&&GROUPS[b.grp]?GROUPS[b.grp].label:"")+" "+(b.note||"")+" "+(b.when||"")).join(" ")+" "+(c.notes||"")).toLowerCase())}" aria-haspopup="dialog"><span class="bx-top"><span>${ISS_NAME[c.issuer]}</span><span class="bx-chip" aria-hidden="true"></span></span><span class="bx-name">${esc(bxShort(c))}</span><span class="bx-val"><span>${esc(h[0])}</span>${h[1]?`<span>+ ${esc(h[1].toLowerCase())}</span>`:""}</span><span class="sr bx-sr"></span></button>`}
+function bxLi(b){const amt=b.quant?(b.per==="y4"?fmt(b.amt)+" every 4 years":fmt(b.amt)+" a year"):"";
+  const paid=b.quant&&PER_N_[b.per]&&!/\$/.test(b.note||"")?`Paid ${perStr(b)}. `:"";
+  const tags=(b.enroll?'<span class="status warn">Enroll first</span>':"")+(STL[b.st]||"");
+  const note=[paid+(b.when||b.note||"")].join("").trim();
+  return `<li><span class="bxd-bn">${esc(b.name)}</span><span class="bxd-amt">${amt}</span>${tags||note?`<span class="bxd-note">${tags}${esc(note)}</span>`:""}</li>`}
+function bxDetail(c){const l=bxLook(c),y=bxCredits(c),k=bxCerts(c),have=plan.cards.some(h=>h.card===c.id);
+  const credits=c.ben.filter(b=>b.quant),certs=c.ben.filter(b=>b.cert),perks=c.ben.filter(b=>!b.quant&&!b.cert);
+  const stats=[y?`Up to ${fmt(Math.round(y))}/yr in credits`:"",...bxCertTxt(k),perks.length?`${perks.length} perk${perks.length>1?"s":""}`:""].filter(Boolean);
+  const sec=(t,list)=>list.length?`<div class="bxd-sec"><h4>${t}</h4><ul>${list.map(bxLi).join("")}</ul></div>`:"";
+  const fee=c.fee?`<b>${fmt(c.fee)} annual fee</b>, ${BX_FEE[c.mil]}. ${esc(MIL_TXT[c.mil])}`:`<b>No annual fee.</b>`;
+  const au=c.auFee?` Authorized users cost ${fmt(c.auFee)} each.`:"";
+  let host="";try{host=new URL(c.src).hostname.replace(/^www\./,"")}catch(e){}
+  return `<div class="bxd-head${l.dk}" style="${l.style}"><button type="button" class="bxd-x" data-bxclose aria-label="Close">&times;</button>
+    <span class="bx-top"><span class="bx-chip" aria-hidden="true"></span><span>${ISS_NAME[c.issuer]}</span></span>
+    <h3 id="bxd-t">${esc(c.name)}</h3><div class="bxd-stats">${stats.map(s=>`<span>${esc(s)}</span>`).join("")}</div></div>
+   <div class="bxd-body" tabindex="-1"><p class="bxd-fee">${fee}${au}</p>
+    ${sec("Statement credits",credits)}${sec("Free nights and companion tickets",certs)}${sec("Perks",perks)}
+    ${c.notes?`<div class="bxd-sec"><h4>Good to know</h4><p class="bxd-note" style="margin:0">${esc(c.notes)}</p></div>`:""}
+    <p class="bxd-src">Read from ${esc(host)} on ${BEN_VERIFIED}. Banks change benefits, so check the bank's page before you apply.${c.ben.length<3?" This list covers the card's headline benefit; the bank's page has its earning rates and smaller perks.":""}</p></div>
+   <div class="bxd-foot"><p class="bxd-msg" role="status">${have?"In your cards.":""}</p>
+    <a class="btn" href="${esc(c.src)}" target="_blank" rel="noopener noreferrer">Bank's page</a>
+    <button type="button" class="btn primary" data-bxadd="${c.id}"${have?' data-done="1"':""}>${have?"Go to calculator":"Add to my cards"}</button></div>`}
+function initExplorer(){
+  const dlg=$("#bxd"),box=$("#bxdIn");let from=null;
+  const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches||!dlg.animate;
+  const delta=()=>{if(!from||!from.isConnected)return null;const a=from.getBoundingClientRect(),b=dlg.getBoundingClientRect();if(!a.width||!b.width)return null;
+    return `translate(${a.left+a.width/2-(b.left+b.width/2)}px,${a.top+a.height/2-(b.top+b.height/2)}px) scale(${a.width/b.width},${a.height/b.height})`};
+  $("#bxver").textContent=BEN_VERIFIED;
+  const byId=id=>CARDS.find(c=>c.id===id);
+  $("#bxTop").innerHTML=BX_TOP.map(id=>bxTile(byId(id))).join("");
+  const rest=CARDS.filter(c=>!BX_TOP.includes(c.id)),big=["amex","chase"];
+  $("#bxAll").innerHTML=[...big.map(k=>["More from "+ISS_NAME[k],rest.filter(c=>c.issuer===k)]),["From other banks",rest.filter(c=>!big.includes(c.issuer))]].map(([t,list])=>
+    list.length?`<div class="bx-group"><h3 class="bx-h">${t}</h3><div class="bx-grid">${list.map(bxTile).join("")}</div></div>`:"").join("");
+  function openCard(id,tile){const c=byId(id);if(!c)return;from=tile||null;box.innerHTML=bxDetail(c);dlg.showModal();box.querySelector(".bxd-body").scrollTop=0;
+    const t=still()?null:delta();if(t)dlg.animate([{transform:t,opacity:.5},{transform:"none",opacity:1}],{duration:340,easing:"cubic-bezier(.2,.8,.2,1)"})}
+  function closeCard(){if(!dlg.open)return;const t=still()?null:delta();
+    if(!t){dlg.close();return}
+    const a=dlg.animate([{transform:"none",opacity:1},{transform:t,opacity:0}],{duration:220,easing:"cubic-bezier(.4,0,.8,.4)"});const done=()=>{if(dlg.open)dlg.close()};a.onfinish=a.oncancel=done;setTimeout(done,280)}
+  window.openCardInfo=openCard;
+  $("#bx").addEventListener("click",e=>{const t=e.target.closest("[data-bx]");if(t){openCard(t.dataset.bx,t);return}
+    if(e.target.closest("[data-bxclose]")||e.target===dlg){closeCard();return}
+    const add=e.target.closest("[data-bxadd]");if(add){if(add.dataset.done){dlg.close();$("#bcalc").scrollIntoView({block:"start"});return}
+      addCard(add.dataset.bxadd);add.dataset.done="1";add.textContent="Go to calculator";box.querySelector(".bxd-msg").textContent="Added to your cards."}});
+  dlg.addEventListener("cancel",e=>{e.preventDefault();closeCard()});
+  dlg.addEventListener("close",()=>{if(from&&from.isConnected)from.focus({preventScroll:true})});
+  $("#bxq").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();let n=0;
+    $$("#bx .bx-card").forEach(t=>{const on=!q||t.dataset.find.includes(q);t.hidden=!on;if(on)n++});
+    $("#bxWrap").classList.toggle("q",!!q);show($("#bxNone"),!n);const k=$("#bxCount");show(k,!!q&&n>0);k.textContent=q?`${n} card${n>1?"s":""} mention${n>1?"":"s"} “${q}”`:""});
+}
 function initBriefing(){
-  renderCardGuide();
+  renderCardGuide();initExplorer();
   const ISSUERS=[["amex","American Express"],["chase","Chase"],["bofa","Bank of America"],["capone","Capital One"],["citi","Citi"]];
   const pick=$("#cardPick");
   pick.insertAdjacentHTML("beforeend",ISSUERS.map(([k,l])=>`<optgroup label="${l}">${CARDS.filter(c=>c.issuer===k).sort((x,y)=>shortName({card:x.id,name:x.name}).localeCompare(shortName({card:y.id,name:y.name}))).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</optgroup>`).join(""));

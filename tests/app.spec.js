@@ -524,3 +524,59 @@ for (const width of [390, 1366]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("card explorer: tap a card to open its benefits, add it, search and close", async ({ page }) => {
+  await open(page, "briefing");
+  const n = await page.evaluate(() => CARDS.length);
+  await expect(page.locator("#bx .bx-card")).toHaveCount(n);
+  await expect(page.locator("#bxTop .bx-card")).toHaveCount(8);
+  await expect(page.locator("#bxTop .bx-card").first()).toContainText("Platinum");
+  // Hilton Aspire: credits, the free night, the bank's page and the fee note
+  await page.locator('#bx [data-bx="aspire"]').click();
+  const d = page.locator("#bxd");
+  await expect(d).toBeVisible();
+  await expect(d.locator("h3")).toHaveText("Hilton Honors American Express Aspire");
+  await expect(d).toContainText("Hilton Free Night Reward");
+  await expect(d).toContainText("$550 annual fee");
+  await expect(d).toContainText("9 Dec 2026");
+  const link = d.locator(".bxd-foot a");
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  expect(new URL(await link.getAttribute("href")).hostname).toBe("www.americanexpress.com");
+  // every benefit of the card is in the open card
+  const names = await page.evaluate(() => CARDS.find(c => c.id === "aspire").ben.map(b => b.name));
+  for (const nm of names) await expect(d).toContainText(nm);
+  await d.locator("[data-bxadd]").click();
+  expect(await page.evaluate(() => plan.cards.map(c => c.card))).toEqual(["aspire"]);
+  await expect(d.locator(".bxd-msg")).toHaveText("Added to your cards.");
+  await page.keyboard.press("Escape");
+  await expect(d).toBeHidden();
+  await expect(page.locator('#bx [data-bx="aspire"]')).toHaveClass("bx-card on");
+  // reopening a card already in the list offers the calculator, not a duplicate
+  await page.locator('#bx [data-bx="aspire"]').click();
+  await expect(d.locator("[data-bxadd]")).toHaveText("Go to calculator");
+  await expect(d.locator(".bxd-msg")).toHaveText("In your cards.");
+  await d.locator("[data-bxadd]").click();
+  await expect(d).toBeHidden();
+  expect(await page.evaluate(() => plan.cards.length)).toBe(1);
+  // the close button works from its centre
+  await page.locator('#bx [data-bx="plat"]').click();
+  await d.locator(".bxd-x").click();
+  await expect(d).toBeHidden();
+  // searching a benefit finds cards that only mention it in a note or group
+  await page.fill("#bxq", "lounge");
+  await expect(page.locator('#bx [data-bx="deltares"]')).toBeVisible();
+  await expect(page.locator("#bx .bx-h:visible")).toHaveCount(0);
+  await expect(page.locator("#bxCount")).toContainText("cards mention");
+  // search by benefit, then by nothing that exists
+  await page.fill("#bxq", "companion");
+  const shown = await page.locator("#bx .bx-card:visible").count();
+  expect(shown).toBeGreaterThan(2);
+  expect(shown).toBeLessThan(n);
+  await page.fill("#bxq", "zzzz");
+  await expect(page.locator("#bxNone")).toBeVisible();
+  await page.fill("#bxq", "");
+  await expect(page.locator("#bx .bx-card:visible")).toHaveCount(n);
+  // every card opens without an error and names its bank's page
+  const bad = await page.evaluate(() => CARDS.filter(c => { openCardInfo(c.id); const ok = document.querySelector("#bxd h3").textContent === c.name && document.querySelector("#bxd .bxd-foot a").href === new URL(c.src).href; document.querySelector("#bxd").close(); return !ok; }).map(c => c.id));
+  expect(bad).toEqual([]);
+});

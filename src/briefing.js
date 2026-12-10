@@ -184,8 +184,10 @@ let cardSeq=0;
 const KEY_GROUPS=[["uber","Uber / Uber Eats",["uber"]],["lulu","lululemon",["lulu"]],["resy","Resy restaurants",["resy"]],["travel","Travel credits (airline fees, hotel, travel)",["airline","hotel","travel"]],["dining","Other dining credits",["dining"]],["streaming","Streaming / entertainment (not in the totals below)",["streaming"]]];
 const PERSON_ONCE=new Set(Object.keys(GROUPS).filter(g=>GROUPS[g].mode==="person"));
 function addCard(id){const def=CARDS.find(c=>c.id===id);if(!def)return;plan.cards.push({uid:++cardSeq,card:def.id,name:def.name,owner:"me"});touched.briefing=true;pressPreset(null);renderCards();recalcCards()}
+function bxMark(){const have=new Set(plan.cards.map(h=>h.card));$$("#bx .bx-card").forEach(t=>{const on=have.has(t.dataset.bx);t.classList.toggle("on",on);const s=t.querySelector(".bx-sr");if(s)s.textContent=on?", in your cards":""})}
 function cardDef(h){return CARDS.find(c=>c.id===h.card)}
 function renderCards(){
+  bxMark();
   const box=$("#cardsList");box.innerHTML="";if(!plan.cards.length)delete box.dataset.all;const more=$("#cardsMore");const all=!!box.dataset.all;box.classList.toggle("clip",plan.cards.length>4&&!all);show(more,plan.cards.length>4);more.textContent=all?"Show fewer":`Show all ${plan.cards.length} cards`;more.setAttribute("aria-expanded",String(all));show($("#cards-empty"),!plan.cards.length);show($("#calcOut"),!!plan.cards.length);
   plan.cards.forEach((h,i)=>{const el=document.createElement("span");el.className="chip";
     el.innerHTML=`<span title="${esc(h.name)}">${esc(shortName(h))}</span><select data-cc="${i}.owner" aria-label="Who holds ${esc(h.name)}"><option value="me">Me</option><option value="spouse">Spouse</option><option value="other">Other</option></select><button type="button" data-ccrm="${i}" aria-label="Remove ${esc(h.name)}">×</button>`;
@@ -264,8 +266,75 @@ const egg=(()=>{
   return {init,start,end,state:()=>({running})};
 })();
 
+/* ===== card explorer: tap a card, it grows into its full benefit list ===== */
+const ISS_NAME={amex:"American Express",chase:"Chase",bofa:"Bank of America",capone:"Capital One",citi:"Citi"};
+const BX_TOP=["plat","gold","schwab","csr","csp","aspire","deltares","brilliant"];
+/* drawn in each card's general colour; not the banks' artwork. [from, to, dark ink?] */
+const BX_LOOK={plat:["#dfe4ea","#8d98a8",1],schwab:["#d3d9e0","#7b8797",1],gold:["#ecca74","#a57a1c",1],aspire:["#2c2c33","#0f0f13"],surpass:["#41609f","#1f2f55"],brilliant:["#6d5a3c","#1f1b17"],
+  deltares:["#4a2460","#120d18"],deltaplat:["#bcc4cd","#808995",1],bcp:["#1f66c4","#0c3d84"],csr:["#1d4a80","#0a1c36"],csp:["#2463c7","#0a2c66"],cfu:["#2f6fd0","#173f8c"],cff:["#2f5fae","#1f4380"],
+  hyatt:["#466684","#1c3148"],boundless:["#8a3535","#351414"],ihg:["#6b4c2c","#22201f"],ritz:["#34505f","#0d151c"],ba:["#1b2e75","#7d1624"],united:["#2a5fb8","#102f6e"],vx:["#434d5e","#12161d"],
+  strata:["#0f6f92","#093a57"],ascent:["#14708a","#0a3848"],summit:["#2f6377","#0d1c25"]};
+const bxLook=c=>{const l=BX_LOOK[c.id]||["#1d2c4a","#0d1628"];return{style:`--c1:${l[0]};--c2:${l[1]}`,dk:l[2]?" dk":""}};
+const bxShort=c=>SHORT[c.id]||c.name;
+const bxCredits=c=>c.ben.filter(b=>b.quant).reduce((s,b)=>s+annual(b),0);
+const bxCerts=c=>{const k={night:0,companion:0};c.ben.forEach(b=>{if(b.cert)k[b.cert]++});return k};
+const bxCertTxt=k=>[k.night?(k.night>1?k.night+" free nights":"Free night"):"",k.companion?"Companion ticket":""].filter(Boolean);
+function bxHeadline(c){const y=bxCredits(c),p=[];if(y)p.push(`${fmt(Math.round(y))}/yr in credits`);p.push(...bxCertTxt(bxCerts(c)));
+  if(!p.length){const a=c.ben.find(b=>!b.quant);p.push(a?a.name:"See the benefits")}return p}
+const BX_FEE={"mla-scra":"waived for active duty by this bank's policy","scra":"not waived: this bank applies the SCRA only","unk":"waiver not confirmed, so ask the bank"};
+function bxTile(c){const l=bxLook(c),h=bxHeadline(c);
+  return `<button type="button" class="bx-card${l.dk}" style="${l.style}" data-bx="${c.id}" data-find="${esc((c.name+" "+ISS_NAME[c.issuer]+" "+c.ben.map(b=>b.name+" "+(b.cert?CERT_LABEL[b.cert]:"")+" "+(b.grp&&GROUPS[b.grp]?GROUPS[b.grp].label:"")+" "+(b.note||"")+" "+(b.when||"")).join(" ")+" "+(c.notes||"")).toLowerCase())}" aria-haspopup="dialog"><span class="bx-top"><span>${ISS_NAME[c.issuer]}</span><span class="bx-chip" aria-hidden="true"></span></span><span class="bx-name">${esc(bxShort(c))}</span><span class="bx-val"><span>${esc(h[0])}</span>${h[1]?`<span>+ ${esc(h[1].toLowerCase())}</span>`:""}</span><span class="sr bx-sr"></span></button>`}
+function bxLi(b){const amt=b.quant?(b.per==="y4"?fmt(b.amt)+" every 4 years":fmt(b.amt)+" a year"):"";
+  const paid=b.quant&&PER_N_[b.per]&&!/\$/.test(b.note||"")?`Paid ${perStr(b)}. `:"";
+  const tags=(b.enroll?'<span class="status warn">Enroll first</span>':"")+(STL[b.st]||"");
+  const note=[paid+(b.when||b.note||"")].join("").trim();
+  return `<li><span class="bxd-bn">${esc(b.name)}</span><span class="bxd-amt">${amt}</span>${tags||note?`<span class="bxd-note">${tags}${esc(note)}</span>`:""}</li>`}
+function bxDetail(c){const l=bxLook(c),y=bxCredits(c),k=bxCerts(c),have=plan.cards.some(h=>h.card===c.id);
+  const credits=c.ben.filter(b=>b.quant),certs=c.ben.filter(b=>b.cert),perks=c.ben.filter(b=>!b.quant&&!b.cert);
+  const stats=[y?`Up to ${fmt(Math.round(y))}/yr in credits`:"",...bxCertTxt(k),perks.length?`${perks.length} perk${perks.length>1?"s":""}`:""].filter(Boolean);
+  const sec=(t,list)=>list.length?`<div class="bxd-sec"><h4>${t}</h4><ul>${list.map(bxLi).join("")}</ul></div>`:"";
+  const fee=c.fee?`<b>${fmt(c.fee)} annual fee</b>, ${BX_FEE[c.mil]}. ${esc(MIL_TXT[c.mil])}`:`<b>No annual fee.</b>`;
+  const au=c.auFee?` Authorized users cost ${fmt(c.auFee)} each.`:"";
+  let host="";try{host=new URL(c.src).hostname.replace(/^www\./,"")}catch(e){}
+  return `<div class="bxd-head${l.dk}" style="${l.style}"><button type="button" class="bxd-x" data-bxclose aria-label="Close">&times;</button>
+    <span class="bx-top"><span class="bx-chip" aria-hidden="true"></span><span>${ISS_NAME[c.issuer]}</span></span>
+    <h3 id="bxd-t">${esc(c.name)}</h3><div class="bxd-stats">${stats.map(s=>`<span>${esc(s)}</span>`).join("")}</div></div>
+   <div class="bxd-body" tabindex="-1"><p class="bxd-fee">${fee}${au}</p>
+    ${sec("Statement credits",credits)}${sec("Free nights and companion tickets",certs)}${sec("Perks",perks)}
+    ${c.notes?`<div class="bxd-sec"><h4>Good to know</h4><p class="bxd-note" style="margin:0">${esc(c.notes)}</p></div>`:""}
+    <p class="bxd-src">Read from ${esc(host)} on ${BEN_VERIFIED}. Banks change benefits, so check the bank's page before you apply.${c.ben.length<3?" This list covers the card's headline benefit; the bank's page has its earning rates and smaller perks.":""}</p></div>
+   <div class="bxd-foot"><p class="bxd-msg" role="status">${have?"In your cards.":""}</p>
+    <a class="btn" href="${esc(c.src)}" target="_blank" rel="noopener noreferrer">Bank's page</a>
+    <button type="button" class="btn primary" data-bxadd="${c.id}"${have?' data-done="1"':""}>${have?"Go to calculator":"Add to my cards"}</button></div>`}
+function initExplorer(){
+  const dlg=$("#bxd"),box=$("#bxdIn");let from=null;
+  const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches||!dlg.animate;
+  const delta=()=>{if(!from||!from.isConnected)return null;const a=from.getBoundingClientRect(),b=dlg.getBoundingClientRect();if(!a.width||!b.width)return null;
+    return `translate(${a.left+a.width/2-(b.left+b.width/2)}px,${a.top+a.height/2-(b.top+b.height/2)}px) scale(${a.width/b.width},${a.height/b.height})`};
+  $("#bxver").textContent=BEN_VERIFIED;
+  const byId=id=>CARDS.find(c=>c.id===id);
+  $("#bxTop").innerHTML=BX_TOP.map(id=>bxTile(byId(id))).join("");
+  const rest=CARDS.filter(c=>!BX_TOP.includes(c.id)),big=["amex","chase"];
+  $("#bxAll").innerHTML=[...big.map(k=>["More from "+ISS_NAME[k],rest.filter(c=>c.issuer===k)]),["From other banks",rest.filter(c=>!big.includes(c.issuer))]].map(([t,list])=>
+    list.length?`<div class="bx-group"><h3 class="bx-h">${t}</h3><div class="bx-grid">${list.map(bxTile).join("")}</div></div>`:"").join("");
+  function openCard(id,tile){const c=byId(id);if(!c)return;from=tile||null;box.innerHTML=bxDetail(c);dlg.showModal();box.querySelector(".bxd-body").scrollTop=0;
+    const t=still()?null:delta();if(t)dlg.animate([{transform:t,opacity:.5},{transform:"none",opacity:1}],{duration:340,easing:"cubic-bezier(.2,.8,.2,1)"})}
+  function closeCard(){if(!dlg.open)return;const t=still()?null:delta();
+    if(!t){dlg.close();return}
+    const a=dlg.animate([{transform:"none",opacity:1},{transform:t,opacity:0}],{duration:220,easing:"cubic-bezier(.4,0,.8,.4)"});const done=()=>{if(dlg.open)dlg.close()};a.onfinish=a.oncancel=done;setTimeout(done,280)}
+  window.openCardInfo=openCard;
+  $("#bx").addEventListener("click",e=>{const t=e.target.closest("[data-bx]");if(t){openCard(t.dataset.bx,t);return}
+    if(e.target.closest("[data-bxclose]")||e.target===dlg){closeCard();return}
+    const add=e.target.closest("[data-bxadd]");if(add){if(add.dataset.done){dlg.close();$("#bcalc").scrollIntoView({block:"start"});return}
+      addCard(add.dataset.bxadd);add.dataset.done="1";add.textContent="Go to calculator";box.querySelector(".bxd-msg").textContent="Added to your cards."}});
+  dlg.addEventListener("cancel",e=>{e.preventDefault();closeCard()});
+  dlg.addEventListener("close",()=>{if(from&&from.isConnected)from.focus({preventScroll:true})});
+  $("#bxq").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();let n=0;
+    $$("#bx .bx-card").forEach(t=>{const on=!q||t.dataset.find.includes(q);t.hidden=!on;if(on)n++});
+    $("#bxWrap").classList.toggle("q",!!q);show($("#bxNone"),!n);const k=$("#bxCount");show(k,!!q&&n>0);k.textContent=q?`${n} card${n>1?"s":""} mention${n>1?"":"s"} “${q}”`:""});
+}
 function initBriefing(){
-  renderCardGuide();
+  renderCardGuide();initExplorer();
   const ISSUERS=[["amex","American Express"],["chase","Chase"],["bofa","Bank of America"],["capone","Capital One"],["citi","Citi"]];
   const pick=$("#cardPick");
   pick.insertAdjacentHTML("beforeend",ISSUERS.map(([k,l])=>`<optgroup label="${l}">${CARDS.filter(c=>c.issuer===k).sort((x,y)=>shortName({card:x.id,name:x.name}).localeCompare(shortName({card:y.id,name:y.name}))).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</optgroup>`).join(""));
